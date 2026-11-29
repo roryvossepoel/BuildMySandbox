@@ -7,6 +7,12 @@
   "homepage": "https://learn.microsoft.com/sysinternals/downloads/procmon",
   "category": "troubleshooting",
   "architectures": ["x64", "arm64"],
+  "packageMetadata": {
+    "versionPolicy": "evergreen",
+    "channel": "stable",
+    "packageArchitecture": "mixed",
+    "architectureNote": "The archive includes multiple builds. The Toolbox opens Procmon.exe; it does not explicitly select the ARM64 executable."
+  },
   "dependencies": [],
   "install": {
     "type": "zip",

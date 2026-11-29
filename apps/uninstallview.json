@@ -7,6 +7,11 @@
   "homepage": "https://www.nirsoft.net/utils/uninstall_view.html",
   "category": "packaging",
   "architectures": ["x64"],
+  "packageMetadata": {
+    "versionPolicy": "evergreen",
+    "channel": "stable",
+    "packageArchitecture": "x64"
+  },
   "dependencies": [],
   "install": {
     "type": "zip",

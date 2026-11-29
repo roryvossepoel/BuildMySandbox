@@ -9,6 +9,8 @@ The GitHub artwork follows the Build My Sandbox website. The logo is copied from
 | `build-my-sandbox-social.svg` | Editable social-preview composition |
 | `sandbox-illustration.png` | Transparent illustration embedded in both SVGs |
 
+The identical social JPEG is published at [`public/build-my-sandbox-social.jpg`](../../public/build-my-sandbox-social.jpg) for the website's Open Graph and Twitter metadata. Keep that copy in sync when replacing the social preview.
+
 Brand colours: cream `#fffaf2`, navy `#26334b`, purple `#8b7cf6`, blue `#5ea8ff`, mint `#45cda3` and golden sand `#ffd45f`.
 
 ## Illustration brief

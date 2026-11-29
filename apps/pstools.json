@@ -7,6 +7,12 @@
   "homepage": "https://learn.microsoft.com/sysinternals/downloads/pstools",
   "category": "troubleshooting",
   "architectures": ["x64", "arm64"],
+  "packageMetadata": {
+    "versionPolicy": "evergreen",
+    "channel": "stable",
+    "packageArchitecture": "mixed",
+    "architectureNote": "The archive includes multiple builds. The Toolbox uses PsExec64.exe (x64)."
+  },
   "dependencies": [],
   "install": {
     "type": "zip",

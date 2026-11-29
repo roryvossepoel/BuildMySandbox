@@ -7,6 +7,12 @@
   "homepage": "https://developer.microsoft.com/microsoft-edge/webview2/",
   "category": "runtime",
   "architectures": ["x64", "arm64"],
+  "packageMetadata": {
+    "versionPolicy": "evergreen",
+    "channel": "stable",
+    "packageArchitecture": "auto",
+    "architectureNote": "The Microsoft bootstrapper selects the matching runtime architecture."
+  },
   "dependencies": [],
   "install": {
     "type": "exe",

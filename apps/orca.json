@@ -7,6 +7,11 @@
   "homepage": "https://learn.microsoft.com/windows/win32/msi/orca-exe",
   "category": "packaging",
   "architectures": ["x64"],
+  "packageMetadata": {
+    "versionPolicy": "unverified",
+    "packageArchitecture": "unknown",
+    "sourceNote": "Third-party download. Its release version and package architecture have not been verified."
+  },
   "dependencies": [],
   "install": {
     "type": "zip",

@@ -1,0 +1,81 @@
+import { mkdir, readFile, readdir, rm, writeFile, copyFile } from 'node:fs/promises';
+import path from 'node:path';
+import type { AppManifest, SandboxProfile } from '../src/types.js';
+import { generateProvisioningArtifacts } from '../src/generator/runner.js';
+import { generateWsb } from '../src/generator/wsb.js';
+import { resolveAppDependencies } from '../src/generator/dependencies.js';
+import { serializeConfiguration } from '../src/configuration.js';
+
+const apps: AppManifest[] = [];
+for (const file of (await readdir('apps')).filter((name) => name.endsWith('.json')).sort()) {
+  apps.push(JSON.parse(await readFile(path.join('apps', file), 'utf8')));
+}
+
+function profileFor(id: string, selected: string[], features = {}): SandboxProfile {
+  return {
+    id,
+    name: id,
+    sandbox: {
+      memoryMB: 8192,
+      networking: true,
+      clipboard: false,
+      vGpu: false,
+      audioInput: false,
+      videoInput: false,
+      printerRedirection: false,
+      protectedClient: false,
+    },
+    apps: selected,
+    features: {
+      mapHostDownloads: false,
+      hostDownloadsWrite: false,
+      dnsRecovery: false,
+      disableSmartAppControl: false,
+      ...features,
+    },
+    mappedFolders: [],
+  };
+}
+
+const fullProfile = profileFor('all-apps-all-options', apps.filter((app) => !app.ui?.dependencyOnly).map((app) => app.id), {
+  mapHostDownloads: true, hostDownloadsWrite: true, dnsRecovery: true, disableSmartAppControl: true,
+});
+fullProfile.sandbox = Object.fromEntries(Object.entries(fullProfile.sandbox).map(([key, value]) => [key, typeof value === 'boolean' ? true : value]));
+
+const syntaxProfiles = [
+  profileFor('empty', []),
+  profileFor('single-cmtrace', ['cmtrace-open']),
+  fullProfile,
+];
+const manualProfiles = [
+  profileFor('01-browsers', ['google-chrome', 'firefox']),
+  profileFor('02-toolbox', ['vscode', 'cmtrace-open', 'powershell7', 'pstools']),
+  profileFor('03-host-downloads-readonly', ['7zip'], { mapHostDownloads: true }),
+];
+
+const output = path.resolve('validation-output');
+await rm(output, { recursive: true, force: true });
+await mkdir(path.join(output, 'manual'), { recursive: true });
+
+for (const profile of [...syntaxProfiles, ...manualProfiles]) {
+  const catalog = new Map(apps.map((app) => [app.id, structuredClone(app)]));
+  const selected = resolveAppDependencies(profile.apps, catalog).map((id) => catalog.get(id)!);
+  const artifacts = generateProvisioningArtifacts(selected, profile.features);
+  const syntaxFolder = path.join(output, 'powershell', profile.id);
+  await mkdir(path.join(syntaxFolder, 'retry'), { recursive: true });
+  for (const [name, script] of Object.entries({ runner: artifacts.runner, ui: artifacts.ui, helpers: artifacts.helpers })) {
+    await writeFile(path.join(syntaxFolder, `${name}.ps1`), '\uFEFF' + script, 'utf8');
+  }
+  for (const [id, script] of Object.entries(artifacts.retryScripts)) {
+    await writeFile(path.join(syntaxFolder, 'retry', `${id}.ps1`), '\uFEFF' + script, 'utf8');
+  }
+  const wsb = generateWsb(profile, artifacts.runner);
+  await writeFile(path.join(syntaxFolder, `${profile.id}.wsb`), wsb, 'utf8');
+  if (manualProfiles.includes(profile)) {
+    await writeFile(path.join(output, 'manual', `${profile.id}.wsb`), wsb, 'utf8');
+    await writeFile(path.join(output, 'manual', `${profile.id}.json`), serializeConfiguration(profile), 'utf8');
+  }
+}
+await copyFile('public/installers/install-google-chrome.ps1', path.join(output, 'powershell', 'install-google-chrome.ps1'));
+await copyFile('docs/branch-testing.md', path.join(output, 'manual', 'TESTING.md'));
+console.log(`Generated ${syntaxProfiles.length + manualProfiles.length} script sets and ${manualProfiles.length} manual Sandbox test files in validation-output/.`);

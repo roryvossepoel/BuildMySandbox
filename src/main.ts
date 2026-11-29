@@ -5,24 +5,25 @@ import type { AppManifest, SandboxProfile } from './types.js';
 import { resolveAppDependencies } from './generator/dependencies.js';
 import { generateRunner } from './generator/runner.js';
 import { generateWsb } from './generator/wsb.js';
+import { MAX_SELECTED_TOOLS, SANDBOX_BOOLEAN_KEYS, serializeConfiguration } from './configuration.js';
+import { appCatalog, configurationStore } from './configuration-state.js';
 
-const appModules = import.meta.glob('../apps/*.json', { eager: true, import: 'default' }) as Record<string, AppManifest>;
 const profileModules = import.meta.glob('../profiles/*.json', { eager: true, import: 'default' }) as Record<string, SandboxProfile>;
 
-const apps = Object.values(appModules).sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
+const apps = [...appCatalog.values()].sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
 const profiles = Object.values(profileModules).sort((a, b) => a.name.localeCompare(b.name));
-const catalog = new Map(apps.map((app) => [app.id, app]));
+const catalog = appCatalog;
 
-let profile = structuredClone(profiles.find((item) => item.id === 'sandbox-elite') ?? profiles[0]);
-let advancedMode = false;
+let profile = configurationStore.getProfile();
+let advancedMode = true;
 let activeTab: 'summary' | 'wsb' | 'powershell' = 'summary';
 let draggedAppId: string | null = null;
+let searchQuery = '';
 
 const root = document.querySelector<HTMLDivElement>('#app')!;
 if (!root || !profile) throw new Error('Windows Sandbox Builder could not initialize.');
 
 const safeName = (value: string) => value.trim().replace(/[^a-z0-9-_]+/gi, '-').replace(/^-+|-+$/g, '') || 'Windows-Sandbox';
-const cloneProfile = (value: SandboxProfile) => structuredClone(value);
 const boolText = (value: boolean | undefined) => (value === false ? 'Off' : 'On');
 
 function resolvedApps() {
@@ -32,7 +33,7 @@ function resolvedApps() {
 
 function artifactSet() {
   const selectedApps = resolvedApps();
-  const runner = generateRunner(selectedApps);
+  const runner = generateRunner(selectedApps, profile.features ?? {});
   const wsb = generateWsb(profile, runner);
   return { selectedApps, runner, wsb };
 }
@@ -53,7 +54,7 @@ async function downloadBundle() {
   const zip = new JSZip();
   zip.file(`${base}.wsb`, wsb);
   zip.file('runner.ps1', runner);
-  zip.file('configuration.json', JSON.stringify(profile, null, 2));
+  zip.file('configuration.json', serializeConfiguration(profile));
   zip.file(
     'README.txt',
     `Windows Sandbox Builder\n\nProfile: ${profile.name}\nApplications: ${selectedApps.length}\n\nThe .wsb file is self-contained and embeds the generated PowerShell bootstrap. runner.ps1 is included separately for review and customization.\n`,
@@ -72,12 +73,13 @@ function appInitials(name: string) {
 }
 
 function addApp(id: string) {
-  if (!catalog.has(id) || profile.apps.includes(id)) return;
-  profile.apps = [...profile.apps, id];
+  const app = catalog.get(id);
+  if (!app || app.ui?.dependencyOnly || profile.apps.includes(id) || profile.apps.length >= MAX_SELECTED_TOOLS) return;
+  configurationStore.update((draft) => { draft.apps.push(id); });
 }
 
 function removeApp(id: string) {
-  profile.apps = profile.apps.filter((item) => item !== id);
+  configurationStore.update((draft) => { draft.apps = draft.apps.filter((item) => item !== id); });
 }
 
 function categoryEmoji(category: string) {
@@ -108,7 +110,44 @@ function summaryMarkup(selectedApps: AppManifest[]) {
   `;
 }
 
+function applyToolFilter() {
+  const query = searchQuery.trim().toLowerCase();
+  document.querySelectorAll<HTMLElement>('[data-search]').forEach((card) => {
+    card.hidden = Boolean(query) && !(card.dataset.search ?? '').includes(query);
+    const shell = card.closest<HTMLElement>('.bms-tool-card-shell');
+    if (shell) shell.hidden = card.hidden;
+  });
+}
+
+function captureFocus(): { selectors: string[]; start?: number | null; end?: number | null } | null {
+  const active = document.activeElement;
+  if (!(active instanceof HTMLElement) || !root.contains(active)) return null;
+  const selectors: string[] = [];
+  if (active.id) selectors.push(`#${CSS.escape(active.id)}`);
+  for (const attribute of ['data-app-add', 'data-app-remove', 'data-setting', 'data-bms-option', 'data-mode', 'data-profile', 'data-profile-shortcut', 'data-tab', 'data-review-preview', 'data-card-import', 'data-card-export', 'data-card-restore']) {
+    const value = active.getAttribute(attribute);
+    if (value !== null) selectors.push(`[${attribute}="${CSS.escape(value)}"]`);
+  }
+  const removedId = active.getAttribute('data-app-remove');
+  if (removedId) {
+    const removals = [...root.querySelectorAll<HTMLElement>('[data-app-remove]')];
+    const index = removals.indexOf(active);
+    for (const neighbor of [removals[index + 1], removals[index - 1]]) {
+      const id = neighbor?.getAttribute('data-app-remove');
+      if (id) selectors.push(`[data-app-remove="${CSS.escape(id)}"]`);
+    }
+    selectors.push(`[data-app-add="${CSS.escape(removedId)}"]`, '#tool-search');
+  }
+  return {
+    selectors,
+    ...(active instanceof HTMLInputElement && active.type === 'text' ? { start: active.selectionStart, end: active.selectionEnd } : {}),
+  };
+}
+
 function render() {
+  const focus = captureFocus();
+  const currentToybox = root.querySelector<HTMLElement>('.toybox-categories');
+  const toyboxScroll = currentToybox ? { top: currentToybox.scrollTop, left: currentToybox.scrollLeft } : null;
   const { selectedApps, runner, wsb } = artifactSet();
   const categories = [...new Set(apps.map((app) => app.category))];
   const dependencyApps = selectedApps.filter((app) => !profile.apps.includes(app.id));
@@ -176,7 +215,7 @@ function render() {
             <span class="step-bubble">1</span>
             <div><span class="mini-kicker">THE TOY BOX</span><h2>Pick your tools</h2><p>Drag them into your sandbox — or just tap one.</p></div>
           </div>
-          <div class="toybox-search-wrap"><span>⌕</span><input id="tool-search" placeholder="Find a tool..." autocomplete="off"></div>
+          <div class="toybox-search-wrap"><span aria-hidden="true">⌕</span><input id="tool-search" aria-label="Find a tool" placeholder="Find a tool..." autocomplete="off" value="${escapeHtml(searchQuery)}"></div>
           <div class="toybox-categories">
             ${categories.map((category) => `
               <div class="toy-category" data-category="${escapeHtml(category)}">
@@ -225,7 +264,7 @@ function render() {
           ${dependencyApps.length ? `<div class="dependency-shelf"><span>🧩 We quietly added:</span>${dependencyApps.map((app) => `<span class="dependency-chip">${app.name}</span>`).join('')}</div>` : ''}
 
           <div class="quick-settings">
-            <label class="quick-card"><span class="quick-icon">🧠</span><span><strong>Memory</strong><small>Room to play</small></span><select id="memory">${[4096, 6144, 8192, 12288, 16384].map((value) => `<option value="${value}" ${value === (profile.sandbox.memoryMB ?? 4096) ? 'selected' : ''}>${value / 1024} GB</option>`).join('')}</select></label>
+            <label class="quick-card"><span class="quick-icon">🧠</span><span><strong>Memory</strong><small>Room to play</small></span><select id="memory">${[...new Set([4096, 6144, 8192, 12288, 16384, profile.sandbox.memoryMB ?? 8192])].sort((a, b) => a - b).map((value) => `<option value="${value}" ${value === (profile.sandbox.memoryMB ?? 8192) ? 'selected' : ''}>${value % 1024 === 0 ? `${value / 1024} GB` : `${value} MB`}</option>`).join('')}</select></label>
             ${[
               ['networking', '🌐', 'Networking', 'Let it explore the web'],
               ['clipboard', '📋', 'Clipboard', 'Copy & paste with the host'],
@@ -252,7 +291,7 @@ function render() {
             <span class="step-bubble mint">3</span>
             <div><span class="mini-kicker">PACK IT UP</span><h2>Ready to play?</h2></div>
           </div>
-          <div class="sandbox-name"><span>Current build</span><strong>${profile.name}</strong><p>${profile.description ?? 'A custom Windows Sandbox playground.'}</p></div>
+          <div class="sandbox-name"><span>Current build</span><strong>${escapeHtml(profile.name)}</strong><p>${escapeHtml(profile.description ?? 'A custom Windows Sandbox playground.')}</p></div>
           <div class="build-stats">
             <div><span>🧸 Tools</span><strong>${selectedApps.length}</strong></div>
             <div><span>🧩 Dependencies</span><strong>${dependencyApps.length}</strong></div>
@@ -284,6 +323,24 @@ function render() {
   `;
 
   wireEvents();
+  applyToolFilter();
+  // Shell modules add their controls in MutationObservers after this render.
+  // Restore focus after those observers, without moving either scroll position.
+  queueMicrotask(() => {
+    applyToolFilter();
+    const toybox = root.querySelector<HTMLElement>('.toybox-categories');
+    if (toybox && toyboxScroll) {
+      toybox.scrollTop = toyboxScroll.top;
+      toybox.scrollLeft = toyboxScroll.left;
+    }
+    for (const selector of focus?.selectors ?? []) {
+      const target = root.querySelector<HTMLElement>(selector);
+      if (!target || target.closest('[hidden]') || !target.getClientRects().length) continue;
+      target.focus({ preventScroll: true });
+      if (target instanceof HTMLInputElement && focus?.start != null && focus.end != null) target.setSelectionRange(focus.start, focus.end);
+      break;
+    }
+  });
 }
 
 function escapeHtml(value: string) {
@@ -303,8 +360,7 @@ function wireEvents() {
       const profileId = button.dataset.profile ?? button.dataset.profileShortcut;
       const next = profiles.find((item) => item.id === profileId);
       if (!next) return;
-      profile = cloneProfile(next);
-      render();
+      configurationStore.replaceProfile(next);
       document.querySelector('#builder-zone')?.scrollIntoView({ block: 'start' });
     });
   });
@@ -314,10 +370,8 @@ function wireEvents() {
   });
 
   document.querySelector<HTMLInputElement>('#tool-search')?.addEventListener('input', (event) => {
-    const query = (event.currentTarget as HTMLInputElement).value.trim().toLowerCase();
-    document.querySelectorAll<HTMLElement>('[data-search]').forEach((card) => {
-      card.hidden = Boolean(query) && !(card.dataset.search ?? '').includes(query);
-    });
+    searchQuery = (event.currentTarget as HTMLInputElement).value;
+    applyToolFilter();
   });
 
   document.querySelectorAll<HTMLButtonElement>('[data-app-add]').forEach((button) => {
@@ -325,7 +379,6 @@ function wireEvents() {
       const id = button.dataset.appAdd;
       if (!id) return;
       if (profile.apps.includes(id)) removeApp(id); else addApp(id);
-      render();
     });
   });
 
@@ -350,7 +403,6 @@ function wireEvents() {
     const id = event.dataTransfer?.getData('text/plain') || draggedAppId;
     if (!id) return;
     addApp(id);
-    render();
   });
 
   document.querySelectorAll<HTMLButtonElement>('[data-app-remove]').forEach((button) => {
@@ -358,20 +410,19 @@ function wireEvents() {
       const id = button.dataset.appRemove;
       if (!id) return;
       removeApp(id);
-      render();
     });
   });
 
   document.querySelector<HTMLSelectElement>('#memory')?.addEventListener('change', (event) => {
-    profile.sandbox.memoryMB = Number((event.currentTarget as HTMLSelectElement).value);
-    render();
+    const memory = Number((event.currentTarget as HTMLSelectElement).value);
+    configurationStore.update((draft) => { draft.sandbox.memoryMB = memory; });
   });
 
   document.querySelectorAll<HTMLInputElement>('[data-setting]').forEach((input) => {
     input.addEventListener('change', () => {
-      const key = input.dataset.setting as keyof SandboxProfile['sandbox'];
-      (profile.sandbox[key] as boolean | undefined) = input.checked;
-      render();
+      const key = input.dataset.setting as typeof SANDBOX_BOOLEAN_KEYS[number];
+      if (!SANDBOX_BOOLEAN_KEYS.includes(key) || key === 'networking') return;
+      configurationStore.update((draft) => { draft.sandbox[key] = input.checked; });
     });
   });
 
@@ -390,5 +441,10 @@ function wireEvents() {
 
   document.querySelector<HTMLButtonElement>('#download-bundle')?.addEventListener('click', () => void downloadBundle());
 }
+
+configurationStore.subscribe((next) => {
+  profile = next;
+  render();
+});
 
 render();

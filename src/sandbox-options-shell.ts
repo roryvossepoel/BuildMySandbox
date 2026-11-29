@@ -1,4 +1,4 @@
-export {};
+import { configurationStore } from './configuration-state.js';
 
 type OptionDefinition = {
   key: string;
@@ -10,14 +10,14 @@ type OptionDefinition = {
 
 const fixes: OptionDefinition[] = [
   {
-    key: 'bms.fix.dnsRecovery',
+    key: 'dnsRecovery',
     title: 'DNS recovery',
     description: 'Repair DNS only when name resolution is broken.',
-    note: 'Microsoft probe first · PowerShell first · netsh fallback · 8.8.8.8',
+    note: 'Runs after the Toolbox opens · bounded recovery · 8.8.8.8',
     icon: '🌐',
   },
   {
-    key: 'bms.fix.disableSmartAppControl',
+    key: 'disableSmartAppControl',
     title: 'App Control performance fix',
     description: 'Disable Smart App Control in this disposable Sandbox before installing tools.',
     note: 'Sandbox only · refreshes Code Integrity with CiTool.exe -r',
@@ -33,23 +33,16 @@ const advancedSummaryOptions = [
   { key: 'protectedClient', icon: '🛡️', label: 'Protected client' },
 ] as const;
 
-function initializeSessionDefaults() {
-  try {
-    localStorage.setItem('bms.map.hostDownloads', 'false');
-    localStorage.setItem('bms.map.hostDownloadsWrite', 'false');
-    localStorage.setItem('bms.fix.dnsRecovery', 'false');
-    localStorage.setItem('bms.fix.disableSmartAppControl', 'false');
-  } catch { }
-}
-
-initializeSessionDefaults();
-
 function readFlag(key: string): boolean {
-  try { return localStorage.getItem(key) === 'true'; } catch { return false; }
+  return configurationStore.getProfile().features?.[key] === true;
 }
 
 function writeFlag(key: string, value: boolean) {
-  try { localStorage.setItem(key, value ? 'true' : 'false'); } catch { }
+  configurationStore.update((draft) => {
+    draft.features ??= {};
+    draft.features[key] = value;
+    if (key === 'mapHostDownloads' && !value) draft.features.hostDownloadsWrite = false;
+  });
 }
 
 function makeSwitch(key: string, checked: boolean, disabled = false) {
@@ -81,13 +74,13 @@ function hostSharingMarkup(downloadsEnabled: boolean, downloadsWrite: boolean) {
       <div class="bms-option-grid">
         <label class="bms-option-card ${downloadsEnabled ? 'enabled' : ''}">
           <span class="bms-option-icon">📥</span>
-          <span class="bms-option-copy"><strong>Map host Downloads</strong><small>Maps <code>%USERPROFILE%\\Downloads</code> to <code>Downloads\\Host Downloads</code> inside Windows Sandbox.</small><em>Read-only when enabled</em></span>
-          ${makeSwitch('bms.map.hostDownloads', downloadsEnabled)}
+          <span class="bms-option-copy"><strong>Map host Downloads</strong><small>Maps <code>%USERPROFILE%\\Downloads</code> to <code>Downloads\\Host Downloads</code> inside Windows Sandbox.</small><em>${downloadsWrite ? 'Read / write enabled' : 'Read-only when enabled'} · Windows 11 23H2+</em></span>
+          ${makeSwitch('mapHostDownloads', downloadsEnabled)}
         </label>
         <label class="bms-option-card ${downloadsWrite ? 'enabled' : ''} ${downloadsEnabled ? '' : 'disabled'}">
           <span class="bms-option-icon write">✍️</span>
           <span class="bms-option-copy"><strong>Allow writes to Downloads</strong><small>Lets files created in the Sandbox be written back to your host Downloads folder.</small><em>Enable only when you actually need it</em></span>
-          ${makeSwitch('bms.map.hostDownloadsWrite', downloadsWrite, !downloadsEnabled)}
+          ${makeSwitch('hostDownloadsWrite', downloadsWrite, !downloadsEnabled)}
         </label>
       </div>
     </section>
@@ -119,8 +112,8 @@ function ensureOptionsUi() {
   if (!drawer || !frame) return;
 
   if (!drawer.querySelector('.bms-extra-options')) {
-    const downloadsEnabled = readFlag('bms.map.hostDownloads');
-    const downloadsWrite = readFlag('bms.map.hostDownloadsWrite');
+    const downloadsEnabled = readFlag('mapHostDownloads');
+    const downloadsWrite = readFlag('hostDownloadsWrite');
     const wrapper = document.createElement('div');
     wrapper.className = 'bms-extra-options';
     wrapper.innerHTML = hostSharingMarkup(downloadsEnabled, downloadsWrite);
@@ -143,26 +136,7 @@ function bindOptions(root: HTMLElement) {
   root.querySelectorAll<HTMLInputElement>('[data-bms-option]').forEach((input) => {
     input.addEventListener('change', () => {
       const key = input.dataset.bmsOption;
-      if (!key) return;
-      writeFlag(key, input.checked);
-      input.closest('.bms-option-card')?.classList.toggle('enabled', input.checked);
-
-      if (key === 'bms.map.hostDownloads') {
-        const scope = input.closest('.bms-option-section') ?? root;
-        const writeInput = scope.querySelector<HTMLInputElement>('[data-bms-option="bms.map.hostDownloadsWrite"]');
-        const writeCard = writeInput?.closest('.bms-option-card');
-        if (writeInput) {
-          writeInput.disabled = !input.checked;
-          if (!input.checked) {
-            writeInput.checked = false;
-            writeFlag('bms.map.hostDownloadsWrite', false);
-            writeCard?.classList.remove('enabled');
-          }
-        }
-        writeCard?.classList.toggle('disabled', !input.checked);
-      }
-
-      updateBuildSummary();
+      if (key) writeFlag(key, input.checked);
     });
   });
 }
@@ -171,7 +145,7 @@ function updateAdvancedBuildStats() {
   const stats = document.querySelector<HTMLElement>('.build-card .build-stats');
   if (!stats) return;
 
-  stats.querySelectorAll('.bms-quick-stat, .bms-advanced-stat, .bms-host-sharing-stat').forEach((row) => row.remove());
+  stats.querySelectorAll('.bms-quick-stat, .bms-advanced-stat, .bms-host-sharing-stat, .bms-mapped-folders-stat').forEach((row) => row.remove());
 
   const clipboardInput = document.querySelector<HTMLInputElement>('[data-setting="clipboard"]');
   if (clipboardInput?.checked) {
@@ -191,10 +165,19 @@ function updateAdvancedBuildStats() {
     stats.appendChild(row);
   }
 
-  if (readFlag('bms.map.hostDownloads')) {
+  const mappings = configurationStore.getProfile().mappedFolders ?? [];
+  if (mappings.length) {
+    const row = document.createElement('div');
+    row.className = 'bms-mapped-folders-stat';
+    const writable = mappings.filter((folder) => !folder.readOnly).length;
+    row.innerHTML = `<span>📂 Imported folder mappings</span><strong>${mappings.length}${writable ? ` (${writable} writable)` : ' read-only'}</strong>`;
+    stats.appendChild(row);
+  }
+
+  if (readFlag('mapHostDownloads')) {
     const hostRow = document.createElement('div');
     hostRow.className = 'bms-host-sharing-stat';
-    const access = readFlag('bms.map.hostDownloadsWrite') ? 'Read / write' : 'Read-only';
+    const access = readFlag('hostDownloadsWrite') ? 'Read / write' : 'Read-only';
     hostRow.innerHTML = `<span>📂 Host Downloads</span><strong>${access}</strong>`;
     stats.appendChild(hostRow);
   }

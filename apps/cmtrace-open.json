@@ -7,6 +7,12 @@
   "homepage": "https://cmtraceopen.com/",
   "category": "troubleshooting",
   "architectures": ["x64"],
+  "packageMetadata": {
+    "versionPolicy": "evergreen",
+    "channel": "stable",
+    "packageArchitecture": "x64",
+    "lastVerifiedDate": "2026-11-29"
+  },
   "dependencies": ["webview2"],
   "install": {
     "type": "portable",

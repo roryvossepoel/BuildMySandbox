@@ -1,0 +1,78 @@
+# Reliability branch: practical test guide
+
+This checklist is for `improvements/sandbox-reliability`. The public website continues to use `main` until the branch is reviewed and merged. Test a freshly generated Sandbox; previously downloaded `.wsb` files keep their embedded runner.
+
+## Open the branch version of the builder
+
+With Git and Node.js 22.12 or newer installed, use a separate checkout:
+
+```powershell
+git clone --branch improvements/sandbox-reliability https://github.com/roryvossepoel/BuildMySandbox.git BuildMySandbox-test
+cd BuildMySandbox-test
+npm ci
+npm run dev -- --host 127.0.0.1
+```
+
+Open the local address printed by Vite. Keep that terminal open while testing. The local builder generates self-contained `.wsb` files, including the Chrome installation script used by this branch.
+
+## 1. Configuration round trip
+
+Do this once in a desktop browser; it does not require a running Sandbox.
+
+1. Start empty and add **Google Chrome, Visual Studio Code, CMTrace Open, PowerShell 7 and PsTools**. WebView2 should appear as an automatic dependency.
+2. Change memory to **6 GB**. Enable **Clipboard**, **Audio input**, **Host Downloads (read-only)** and **DNS recovery**. Leave write access and the App Control workaround disabled.
+3. Export the configuration and download the full bundle.
+4. Reload the builder. It should start empty with optional sharing and fixes disabled. Choose **Restore last setup** explicitly, and check that your setup returns.
+5. Reload again, import the exported configuration and compare all settings. Repeat with `configuration.json` extracted from the bundle. Both imports should produce the same setup.
+6. Inspect the WSB preview. It should contain `MemoryInMB` of `6144`, explicit `Enable`/`Disable` values for the capability toggles, and a read-only mapping to `C:\Users\WDAGUtilityAccount\Downloads\Host Downloads`.
+7. If you have an older exported configuration or a bundle containing a raw profile, import that too. Unsupported or malformed content should explain the problem and preserve your current setup.
+
+## 2. Search, scrolling and keyboard navigation
+
+1. Search for `code`, add VS Code, change a setting and remove it again. The search text should remain `code`.
+2. Clear the search and scroll down the Toy Box. Add or remove a lower tool. The list should keep its position without flashing to the top.
+3. Open a tool's information dialog using the keyboard. Tab and Shift+Tab should stay inside it. Escape should close it and return focus to the information button without moving the list.
+4. Compare PowerShell 7, Chrome and Orca details. The pinned LTS version, installer-selected architecture and unverified release information should be clearly distinguishable.
+5. Check the layout at your normal desktop width and on an ultrawide display. Controls and dialogs should stay usable without horizontal page scrolling.
+
+## 3. Fresh Sandbox tests on ARM64 and x64
+
+Repeat the following on each available architecture. Close Windows Sandbox completely between files.
+
+You can generate your own files from the local builder, or run `npm run test:generate` and use the three `.wsb` files in `validation-output/manual`. The same files are attached as the **sandbox-manual-tests** artifact of a successful GitHub **Validate** workflow run.
+
+| File | What to check |
+| --- | --- |
+| `01-browsers.wsb` | Chrome and Firefox download and install; both launch from the Toolbox with their expected actions. Chrome uses the host's native package. First-run onboarding remains suppressed. |
+| `02-toolbox.wsb` | VS Code opens; CMTrace Open starts with WebView2 detected; WebView2 has no launch button; PowerShell 7 opens normally and **as SYSTEM**. In the latter, `whoami` should report the SYSTEM account. |
+| `03-host-downloads-readonly.wsb` | The guest's `Downloads\Host Downloads` folder exposes the host Downloads folder as read-only. Opening a harmless test file works; modifying it in the guest is refused. |
+
+During provisioning, check that the Toolbox opens promptly, shows the actual current phase and useful elapsed/download information, and ends in either Ready or a visible error. A failed tool must not silently prevent unrelated tools from being attempted.
+
+If an app fails naturally, save the error first. After correcting the cause, use **Retry** and check that it returns to Ready without a second concurrent attempt. You do not need to deliberately break your host's networking to test this branch.
+
+## What to send back
+
+For each architecture, a short result is enough:
+
+```text
+Branch/commit:
+Windows version/build:
+Host: ARM64 / x64
+Configuration export/import/restore: pass / fail
+Search/scroll/keyboard: pass / fail
+Browsers: pass / fail
+Toolbox + SYSTEM: pass / fail
+Read-only Host Downloads: pass / fail
+Failed tool and exact message, if any:
+```
+
+For a failure, attach a screenshot and these files **before closing the Sandbox**:
+
+The supplied test files start with clipboard sharing disabled. If you want to copy logs back to the host, generate the equivalent setup with **Clipboard** enabled before starting that test. A screenshot of the error is also useful on its own.
+
+- `C:\SandboxToolbox\Logs\BuildMySandbox.log`
+- `C:\SandboxToolbox\Logs\ProvisioningState.log`
+- The configuration JSON or `.wsb` used for that test.
+
+The automated checks validate the site, configuration data, generated PowerShell syntax and selected regressions. They do not replace real installation and launch tests in Windows Sandbox on ARM64 and x64.

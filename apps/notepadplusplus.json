@@ -7,6 +7,13 @@
   "homepage": "https://notepad-plus-plus.org/",
   "category": "development",
   "architectures": ["x64"],
+  "packageMetadata": {
+    "versionPolicy": "pinned",
+    "version": "8.9.9.1",
+    "channel": "stable",
+    "packageArchitecture": "x64",
+    "lastVerifiedDate": "2026-11-29"
+  },
   "dependencies": [],
   "install": {
     "type": "exe",

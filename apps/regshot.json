@@ -7,6 +7,11 @@
   "homepage": "https://github.com/Seabreg/Regshot",
   "category": "packaging",
   "architectures": ["x64"],
+  "packageMetadata": {
+    "versionPolicy": "unverified",
+    "packageArchitecture": "x64",
+    "sourceNote": "Downloads from a third-party repository mirror. The URL is not pinned to an official release."
+  },
   "dependencies": [],
   "install": {
     "type": "portable",

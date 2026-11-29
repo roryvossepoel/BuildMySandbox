@@ -7,6 +7,12 @@
   "homepage": "https://learn.microsoft.com/sysinternals/downloads/sigcheck",
   "category": "troubleshooting",
   "architectures": ["x64", "arm64", "x86"],
+  "packageMetadata": {
+    "versionPolicy": "evergreen",
+    "channel": "stable",
+    "packageArchitecture": "mixed",
+    "architectureNote": "The Toolbox opens a command prompt with a sigcheck64.exe (x64) example."
+  },
   "dependencies": [],
   "install": {
     "type": "zip",

@@ -6,6 +6,7 @@
   "additionalProperties": false,
   "required": ["id", "name", "category", "install", "detection"],
   "properties": {
+    "$schema": { "type": "string", "format": "uri-reference" },
     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
     "name": { "type": "string", "minLength": 1 },
     "description": { "type": "string" },
@@ -20,6 +21,32 @@
       "items": { "enum": ["x64", "arm64", "x86"] },
       "uniqueItems": true,
       "default": ["x64"]
+    },
+    "packageMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["versionPolicy", "packageArchitecture"],
+      "description": "Catalog information about the configured download, not an installed version or a host compatibility guarantee.",
+      "properties": {
+        "versionPolicy": { "enum": ["pinned", "evergreen", "unverified"] },
+        "version": { "type": "string", "minLength": 1, "description": "The release pinned by the download URL; omit for floating URLs." },
+        "channel": { "enum": ["stable", "lts"] },
+        "packageArchitecture": { "enum": ["x64", "arm64", "x86", "auto", "mixed", "unknown"] },
+        "architectureNote": { "type": "string", "minLength": 1 },
+        "sourceNote": { "type": "string", "minLength": 1 },
+        "lastVerifiedDate": { "type": "string", "format": "date", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "Date the download source or release was reviewed; does not imply a Windows installation test." }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "versionPolicy": { "const": "pinned" } } },
+          "then": { "required": ["version", "channel"] },
+          "else": { "not": { "required": ["version"] } }
+        },
+        {
+          "if": { "properties": { "versionPolicy": { "const": "unverified" } } },
+          "then": { "not": { "required": ["channel"] } }
+        }
+      ]
     },
     "dependencies": {
       "type": "array",
