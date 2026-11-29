@@ -57,7 +57,9 @@ The matching `-dns-recovery.wsb` and `-dns-appcontrol.wsb` files perform the sam
 
 ### WebView2 in test 02
 
-WebView2 now checks for an installed Evergreen Runtime before downloading. When installation is needed, it uses Microsoft's full native ARM64 or x64 Evergreen Standalone Installer through the Toolbox's download and installer monitoring. The runtime is checked again before the step becomes Ready. The first attempt and Retry follow the same path.
+WebView2 checks the actual Evergreen Runtime files before downloading; a registered version alone is not enough. When installation is needed, it uses Microsoft's full native ARM64 or x64 Evergreen Standalone Installer through the Toolbox's download and installer monitoring. The runtime files are checked again before the step becomes Ready. The first attempt and Retry follow the same path.
+
+Windows Sandbox can contain WebView2 files that apps fail to discover automatically, as reported in [Microsoft's WebView2 issue 5697](https://github.com/MicrosoftEdge/WebView2Feedback/issues/5697). The Toolbox selects a complete runtime folder again whenever **Start** launches CMTrace Open, then passes that folder only to the new app process through `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER`. This does not change the machine, user or Toolbox environment. A successful test requires the CMTrace Open window to render; a Ready label alone is not an end-to-end launch test.
 
 On ARM64, the downloaded package is `MicrosoftEdgeWebView2RuntimeInstallerARM64.exe`; on x64 it is `MicrosoftEdgeWebView2RuntimeInstallerX64.exe`. The complete installer is substantially larger than the earlier bootstrapper, so expect a visible package download. WebView2 remains a dependency without a launch button. After it becomes Ready, start **CMTrace Open** and confirm that its window renders.
 
@@ -74,6 +76,8 @@ These are Microsoft's documented [installation and update log locations](https:/
 During provisioning, check that the Toolbox opens promptly, shows the actual current phase and useful elapsed/download information, and ends in either Ready or a visible error. A failed tool must not silently prevent unrelated tools from being attempted.
 
 Check the Build My Sandbox logo on the desktop shortcut, in the Toolbox title bar and header, and on the taskbar. Installation PowerShell windows should stay hidden; progress remains in the Toolbox.
+
+When the app list needs a vertical scrollbar, check that a small gap separates the cards' right edge from the scrollbar. Without a scrollbar, the cards should keep their full available width. Resizing or updating a row should preserve the list's scroll position.
 
 If an app fails naturally, save the error first. After correcting the cause, use **Retry** and check that it returns to Ready without a second concurrent attempt. You do not need to deliberately break your host's networking to test this branch.
 

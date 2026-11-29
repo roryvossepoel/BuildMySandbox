@@ -12,6 +12,13 @@ export function generateToolboxUi(apps: AppManifest[], steps: ToolboxStep[]): st
   const names = steps.map(step => psQuote(step.name)).join(', ');
   const stepEntries = steps.map(step => '  ' + psQuote(step.name) + ' = ' + psQuote(step.id)).join('\n');
   const retryEntries = steps.filter(step => step.retryPath).map(step => '  ' + psQuote(step.name) + ' = ' + psQuote(step.retryPath!)).join('\n');
+  const webviewEntries = apps.filter(app => app.dependencies?.includes('webview2')).map(app => {
+    const architecture = app.packageMetadata?.packageArchitecture;
+    if (!architecture || !['x64', 'arm64', 'x86'].includes(architecture)) {
+      throw new Error(app.id + ': a WebView2 app requires an explicit package architecture.');
+    }
+    return '  ' + psQuote(app.name) + ' = ' + psQuote(architecture);
+  }).join('\n');
   const actionsBase64 = utf8Base64(JSON.stringify(Object.fromEntries(apps.map(app => [app.name, app.actions ?? []]))));
   return String.raw`
 $ErrorActionPreference = 'SilentlyContinue'
@@ -39,9 +46,12 @@ $ActionMap = @{}
 foreach ($actionProperty in $ActionObject.PSObject.Properties) {
   $ActionMap[[string]$actionProperty.Name] = @($actionProperty.Value)
 }
+$WebView2Apps = @{
+${webviewEntries}
+}
 
 function Invoke-ToolAction {
-  param($Action)
+  param($Action, [string]$WebView2Architecture = '')
   try {
     if ($Action.type -eq 'folder') {
       Start-Process -FilePath 'explorer.exe' -ArgumentList ([string]$Action.path) | Out-Null
@@ -56,6 +66,8 @@ function Invoke-ToolAction {
       } else {
         Start-Process -FilePath $target -ArgumentList $args -Verb RunAs | Out-Null
       }
+    } elseif ($WebView2Architecture -and $Action.type -eq 'app') {
+      Start-BmsWebView2App -FilePath $target -Arguments $args -ClientArchitecture $WebView2Architecture | Out-Null
     } else {
       if ([string]::IsNullOrWhiteSpace($args)) {
         Start-Process -FilePath $target | Out-Null
@@ -193,6 +205,14 @@ $scroll.HorizontalScrollBarVisibility = 'Disabled'
 [System.Windows.Controls.Grid]::SetRow($scroll, 2)
 $root.Children.Add($scroll) | Out-Null
 $stack = New-Object System.Windows.Controls.StackPanel
+$stackStyle = [System.Windows.Style]::new([System.Windows.Controls.StackPanel])
+$gutter = New-Object System.Windows.DataTrigger
+$gutter.Binding = [System.Windows.Data.Binding]::new('ComputedVerticalScrollBarVisibility')
+$gutter.Binding.Source = $scroll
+$gutter.Value = [System.Windows.Visibility]::Visible
+$gutter.Setters.Add([System.Windows.Setter]::new([System.Windows.FrameworkElement]::MarginProperty, [System.Windows.Thickness]::new(0,0,12,0)))
+$stackStyle.Triggers.Add($gutter)
+$stack.Style = $stackStyle
 $scroll.Content = $stack
 
 foreach ($name in $Names) {
@@ -299,7 +319,8 @@ foreach ($name in $Names) {
     $actionButton.FontWeight = 'SemiBold'
     $actionButton.Cursor = 'Hand'
     $selectedAction = $action
-    $actionButton.Add_Click(({ Invoke-ToolAction $selectedAction }).GetNewClosure())
+    $clientArchitecture = [string]$WebView2Apps[[string]$name]
+    $actionButton.Add_Click(({ Invoke-ToolAction $selectedAction $clientArchitecture }).GetNewClosure())
     $actionPanel.Children.Add($actionButton) | Out-Null
   }
 

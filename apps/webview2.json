@@ -11,7 +11,7 @@
     "versionPolicy": "evergreen",
     "channel": "stable",
     "packageArchitecture": "auto",
-    "architectureNote": "Uses an existing registered runtime when available. Otherwise downloads Microsoft's native ARM64 or x64 Evergreen Standalone Installer."
+    "architectureNote": "Checks existing runtime files for the applications that need WebView2. Otherwise downloads Microsoft's native ARM64 or x64 Evergreen Standalone Installer."
   },
   "dependencies": [],
   "install": {

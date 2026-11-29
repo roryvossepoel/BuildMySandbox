@@ -22,6 +22,9 @@ test('single-action tools and dependency-only runtimes keep their action data an
   const actions = actionsFromUi(artifacts.ui);
   assert.equal(actions['CMTrace Open'].length, 1);
   assert.deepEqual(actions['Microsoft Edge WebView2 Runtime'], []);
+  assert.match(artifacts.ui, /\$WebView2Apps = @\{\n  'CMTrace Open' = 'x64'\n\}/);
+  assert.match(artifacts.ui, /Start-BmsWebView2App -FilePath \$target -Arguments \$args -ClientArchitecture \$WebView2Architecture/);
+  assert.match(artifacts.ui, /Invoke-ToolAction \$selectedAction \$clientArchitecture/);
   assert.match(artifacts.ui, /\$actions = @\(\$ActionMap\[\[string\]\$name\] \| Where-Object/);
   assert.match(artifacts.ui, /if \(\$row.HasActions\) \{ \$row.Actions.Visibility = 'Visible' \}/);
   assert.match(artifacts.ui, /if \(\$ActionMap.ContainsKey\(\[string\]\$name\)\)/);
