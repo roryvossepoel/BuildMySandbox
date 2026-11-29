@@ -12,9 +12,11 @@ try {
         $command = [string]$document.Configuration.LogonCommand.Command
         if ($command.Length -ge 31000) { throw "$mode command exceeds its Windows character budget." }
         if ($mode -eq 'compact') {
-            if ($command -notmatch '\$encoded = ''([\u0100-\u01ff]+)''') { throw 'The compact fixture did not use the fallback.' }
+            # This is a byte alphabet: Unicode case folding can leave its range.
+            if ($command -cmatch '\$encoded = ''([\u0100-\u01ff]+)''') { $encodedPayload = $Matches[1] }
+            else { throw 'The compact fixture did not use the fallback.' }
             $alphabet = [System.Collections.Generic.HashSet[char]]::new()
-            foreach ($character in $Matches[1].ToCharArray()) { [void]$alphabet.Add($character) }
+            foreach ($character in $encodedPayload.ToCharArray()) { [void]$alphabet.Add($character) }
             if ($alphabet.Count -ne 256) { throw 'The compact fixture must exercise all 256 encoded byte values.' }
         } elseif (-not $command.Contains('[Convert]::FromBase64String(')) {
             throw 'The small fixture must keep the original base64 transport.'
