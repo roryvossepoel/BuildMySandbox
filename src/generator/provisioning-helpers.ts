@@ -59,7 +59,9 @@ function Write-BmsJsonFile {
     [IO.File]::WriteAllText($temporary, ($Value | ConvertTo-Json -Compress), [Text.Encoding]::UTF8)
     for ($attempt = 0; $attempt -lt 5; $attempt++) {
       try {
-        if (Test-Path -LiteralPath $Path) { [IO.File]::Replace($temporary, $Path, $null) }
+        # PowerShell 5.1 coerces $null to an empty string for this .NET string
+        # parameter. Pass a true null so File.Replace creates no backup file.
+        if (Test-Path -LiteralPath $Path) { [IO.File]::Replace($temporary, $Path, [System.Management.Automation.Language.NullString]::Value) }
         else { [IO.File]::Move($temporary, $Path) }
         return
       } catch [IO.IOException] {
