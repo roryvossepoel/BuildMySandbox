@@ -39,13 +39,19 @@ Do this once in a desktop browser; it does not require a running Sandbox.
 
 Repeat the following on each available architecture. Close Windows Sandbox completely between files.
 
-You can generate your own files from the local builder, or run `npm run test:generate` and use the three `.wsb` files in `validation-output/manual`. The same files are attached as the **sandbox-manual-tests** artifact of a successful GitHub **Validate** workflow run.
+You can generate your own files from the local builder, or run `npm run test:generate` and use the `.wsb` files in `validation-output/manual`. The same files are attached as the **sandbox-manual-tests** artifact of a successful GitHub **Validate** workflow run. Each of the three tests has a standard version and a version with DNS recovery enabled.
+
+**If your device needs the DNS workaround, use the files ending in `-dns-recovery.wsb`.** Start with `01-browsers-dns-recovery.wsb`, then use `02-toolbox-dns-recovery.wsb` and `03-host-downloads-readonly-dns-recovery.wsb`. These files apply the existing `8.8.8.8` DNS workaround inside the Sandbox before downloading apps. The Toolbox should first show **DNS recovery**, then the selected tools. The browser test has three steps in total: DNS recovery, Chrome and Firefox.
+
+Choose this variant based on your device's networking needs; it works on both ARM64 and x64. ARM64 alone does not enable the workaround automatically. A failed download reporting that a remote name could not be resolved is a DNS failure before installation starts.
 
 | File | What to check |
 | --- | --- |
 | `01-browsers.wsb` | Chrome and Firefox download and install; both launch from the Toolbox with their expected actions. Chrome uses the host's native package. First-run onboarding remains suppressed. |
 | `02-toolbox.wsb` | VS Code opens; CMTrace Open starts with WebView2 detected; WebView2 has no launch button; PowerShell 7 opens normally and **as SYSTEM**. In the latter, `whoami` should report the SYSTEM account. |
 | `03-host-downloads-readonly.wsb` | The guest's `Downloads\Host Downloads` folder exposes the host Downloads folder as read-only. Opening a harmless test file works; modifying it in the guest is refused. |
+
+The matching `-dns-recovery.wsb` files perform the same checks with DNS recovery enabled. All variants include a matching configuration JSON for inspecting or importing their settings.
 
 During provisioning, check that the Toolbox opens promptly, shows the actual current phase and useful elapsed/download information, and ends in either Ready or a visible error. A failed tool must not silently prevent unrelated tools from being attempted.
 

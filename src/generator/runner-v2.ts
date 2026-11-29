@@ -111,8 +111,8 @@ function Test-MicrosoftDnsProbe {
   catch { return $false }
 }
 function Invoke-DnsRecovery {
-  Write-BmsState -Status 'INSTALLING' -Phase 'Checking network' -Force
-  if (Test-MicrosoftDnsProbe) { return }
+  Write-BmsState -Status 'INSTALLING' -Phase 'Configuring DNS' -Force
+  # This workaround is explicitly selected. Apply it even when one cached name resolves.
   try {
     $adapter = Get-NetAdapter -ErrorAction Stop | Where-Object { $_.Status -eq 'Up' } | Select-Object -First 1
     if (-not $adapter) { throw 'No active adapter found.' }

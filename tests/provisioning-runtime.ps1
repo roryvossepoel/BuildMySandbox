@@ -1,5 +1,6 @@
 param(
-    [string]$Helpers = (Join-Path $PSScriptRoot '..\validation-output\powershell\single-cmtrace\helpers.ps1')
+    [string]$Helpers = (Join-Path $PSScriptRoot '..\validation-output\powershell\single-cmtrace\helpers.ps1'),
+    [string]$DnsRunner = (Join-Path $PSScriptRoot '..\validation-output\powershell\all-apps-all-options\runner.ps1')
 )
 $ErrorActionPreference = 'Stop'
 $passed = 0
@@ -85,6 +86,48 @@ try {
     }
     Copy-Item -LiteralPath $Helpers -Destination (Join-Path $testRoot 'ProvisioningHelpers.ps1')
     . $Helpers -BmsRootPath $testRoot
+
+    # Extract only the generated functions; never run the runner or touch host DNS.
+    & {
+        $tokens = $null
+        $parseErrors = $null
+        $runnerAst = [System.Management.Automation.Language.Parser]::ParseFile($DnsRunner, [ref]$tokens, [ref]$parseErrors)
+        if ($parseErrors.Count) { throw ('DNS fixture parse failed: ' + ($parseErrors.Message -join '; ')) }
+        $definitions = @($runnerAst.FindAll({
+            param($node)
+            $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and
+                $node.Name -in @('Test-MicrosoftDnsProbe', 'Invoke-DnsRecovery')
+        }, $true))
+        if ($definitions.Count -ne 2) { throw 'DNS fixture must contain both recovery functions.' }
+        foreach ($definition in $definitions) { . ([scriptblock]::Create($definition.Extent.Text)) }
+
+        # Child-scope mocks disappear after this block, including native-command guards.
+        $dnsEvents = [System.Collections.Generic.List[string]]::new()
+        function Write-BmsState { param($Status, $Phase, [switch]$Force) }
+        function Get-NetAdapter {
+            [CmdletBinding()] param()
+            [pscustomobject]@{ Status = 'Up'; ifIndex = 42 }
+        }
+        function Set-DnsClientServerAddress {
+            [CmdletBinding()] param([int]$InterfaceIndex, [string[]]$ServerAddresses)
+            $dnsEvents.Add(('set:{0}:{1}' -f $InterfaceIndex, ($ServerAddresses -join ',')))
+        }
+        function Resolve-DnsName {
+            [CmdletBinding()] param([string]$Name, [string]$Type, [switch]$QuickTimeout)
+            $dnsEvents.Add('probe:' + $Name)
+            [pscustomobject]@{ IPAddress = '192.0.2.1' }
+        }
+        function ipconfig {
+            param([string]$Argument)
+            if ($Argument -ne '/flushdns') { throw 'Unexpected ipconfig argument.' }
+            $dnsEvents.Add('flush')
+        }
+        function netsh.exe { throw 'Unexpected DNS fallback in the mocked test.' }
+        function Start-Sleep { throw 'The mocked DNS probe must succeed immediately.' }
+
+        Invoke-DnsRecovery
+        Assert-Check (($dnsEvents -join '|') -eq 'set:42:8.8.8.8|flush|probe:www.microsoft.com') 'explicit DNS recovery applies 8.8.8.8 before a probe that already succeeds'
+    }
 
     foreach ($mode in @('known', 'unknown', '404', 'truncated', 'headers', 'stall', 'total')) {
         Initialize-BmsStep -Id $mode -Name $mode
@@ -199,7 +242,7 @@ try {
     try { Invoke-BmsStep -Id 'locked' -Name 'Locked' -Action { $script:attempts++ } }
     finally { $lock.Dispose() }
     Assert-Check ($script:attempts -eq 0) 'two provisioning attempts cannot acquire the same app lock'
-    Write-Host "Validated $passed provisioning runtime assertions using loopback fixtures and controlled child processes."
+    Write-Host "Validated $passed provisioning runtime assertions using mocked DNS, loopback fixtures and controlled child processes."
 } finally {
     foreach ($job in $serverJobs) {
         Stop-Job -Job $job -ErrorAction SilentlyContinue

@@ -47,11 +47,20 @@ const syntaxProfiles = [
   profileFor('single-cmtrace', ['cmtrace-open']),
   fullProfile,
 ];
-const manualProfiles = [
+const defaultManualProfiles = [
   profileFor('01-browsers', ['google-chrome', 'firefox']),
   profileFor('02-toolbox', ['vscode', 'cmtrace-open', 'powershell7', 'pstools']),
   profileFor('03-host-downloads-readonly', ['7zip'], { mapHostDownloads: true }),
 ];
+const manualProfiles = defaultManualProfiles.flatMap((profile) => [
+  profile,
+  {
+    ...structuredClone(profile),
+    id: `${profile.id}-dns-recovery`,
+    name: `${profile.name}-dns-recovery`,
+    features: { ...profile.features, dnsRecovery: true },
+  },
+]);
 
 const output = path.resolve('validation-output');
 await rm(output, { recursive: true, force: true });
