@@ -57,6 +57,8 @@ The matching `-dns-recovery.wsb` and `-dns-appcontrol.wsb` files perform the sam
 
 During provisioning, check that the Toolbox opens promptly, shows the actual current phase and useful elapsed/download information, and ends in either Ready or a visible error. A failed tool must not silently prevent unrelated tools from being attempted.
 
+Check the Build My Sandbox logo on the desktop shortcut, in the Toolbox title bar and header, and on the taskbar. Installation PowerShell windows should stay hidden; progress remains in the Toolbox.
+
 If an app fails naturally, save the error first. After correcting the cause, use **Retry** and check that it returns to Ready without a second concurrent attempt. You do not need to deliberately break your host's networking to test this branch.
 
 ## What to send back

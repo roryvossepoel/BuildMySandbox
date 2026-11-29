@@ -72,6 +72,11 @@ try {
 [IO.File]::WriteAllText($HelpersPath, ${psQuote(provisioningHelpers)}, [Text.Encoding]::UTF8)
 . $HelpersPath
 Write-BmsLog 'Starting Build My Sandbox provisioning.'
+$IconPath = Join-Path $Root 'BuildMySandbox.ico'
+# Keep the icon ahead of the repeated scripts to preserve the WSB compression budget.
+try {
+  [IO.File]::WriteAllBytes($IconPath, [Convert]::FromBase64String('${toolboxIconBase64}'))
+} catch { Write-BmsLog ('Toolbox icon could not be written: ' + $_.Exception.Message) }
 [IO.File]::WriteAllText($UiScript, ${psQuote(ui)}, [Text.Encoding]::UTF8)
 ${retryWrites}
 ${pendingLines}
@@ -87,11 +92,6 @@ function New-Shortcut {
   $shortcut.Save()
 }
 
-$IconPath = Join-Path $Root 'BuildMySandbox.ico'
-# Make branding available before Explorer or WPF can cache a missing icon.
-try {
-  [IO.File]::WriteAllBytes($IconPath, [Convert]::FromBase64String('${toolboxIconBase64}'))
-} catch { Write-BmsLog ('Toolbox icon could not be written: ' + $_.Exception.Message) }
 $toolboxArgs = '-NoLogo -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + $UiScript + '"'
 New-Shortcut -Path (Join-Path $Desktop 'Build My Sandbox Toolbox.lnk') -Target 'powershell.exe' -Arguments $toolboxArgs -WorkingDirectory $Root -IconLocation $IconPath
 New-Shortcut -Path (Join-Path $StartMenu 'Build My Sandbox Toolbox.lnk') -Target 'powershell.exe' -Arguments $toolboxArgs -WorkingDirectory $Root -IconLocation $IconPath
