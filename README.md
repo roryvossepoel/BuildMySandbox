@@ -1,9 +1,9 @@
 # Build My Sandbox
 
-![Build My Sandbox — Build a Windows playground worth playing in. Pick tools, tweak settings and export your Sandbox.](docs/assets/build-my-sandbox-header.svg)
+![Build My Sandbox — Build your perfect Windows Sandbox. Pick tools, tweak settings and export your Sandbox.](docs/assets/build-my-sandbox-header.svg)
 
 [![Validation](https://github.com/roryvossepoel/BuildMySandbox/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/roryvossepoel/BuildMySandbox/actions/workflows/validate.yml)
-[![Website](https://img.shields.io/badge/Open%20the%20builder-buildmysandbox.com-7568c8)](https://buildmysandbox.com/)
+[![Website](https://img.shields.io/badge/Open%20the%20builder-buildmysandbox.com-8b7cf6)](https://buildmysandbox.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-e6b84d)](LICENSE)
 
 Build My Sandbox is an open-source builder for **Windows Sandbox**. Choose your tools, adjust the Sandbox settings and download a configuration that sets up your workspace when it starts. Follow installation progress and launch your tools from the included Toolbox.
