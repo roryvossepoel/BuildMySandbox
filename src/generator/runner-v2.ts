@@ -3,6 +3,7 @@ import { psQuote, utf8Base64 } from './powershell.js';
 import { provisioningHelpers } from './provisioning-helpers.js';
 import { generateInstallBlock, generateRetryScript } from './provisioning-install.js';
 import { generateToolboxUi, type ToolboxStep } from './toolbox-ui.js';
+import toolboxIconBase64 from 'virtual:bms-toolbox-icon';
 
 export interface ProvisioningArtifacts {
   runner: string;
@@ -87,24 +88,14 @@ function New-Shortcut {
 }
 
 $IconPath = Join-Path $Root 'BuildMySandbox.ico'
+# Make branding available before Explorer or WPF can cache a missing icon.
+try {
+  [IO.File]::WriteAllBytes($IconPath, [Convert]::FromBase64String('${toolboxIconBase64}'))
+} catch { Write-BmsLog ('Toolbox icon could not be written: ' + $_.Exception.Message) }
 $toolboxArgs = '-NoLogo -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + $UiScript + '"'
 New-Shortcut -Path (Join-Path $Desktop 'Build My Sandbox Toolbox.lnk') -Target 'powershell.exe' -Arguments $toolboxArgs -WorkingDirectory $Root -IconLocation $IconPath
 New-Shortcut -Path (Join-Path $StartMenu 'Build My Sandbox Toolbox.lnk') -Target 'powershell.exe' -Arguments $toolboxArgs -WorkingDirectory $Root -IconLocation $IconPath
 Start-Process -FilePath 'powershell.exe' -ArgumentList $toolboxArgs -WindowStyle Hidden | Out-Null
-
-# Optional branding never holds up the Toolbox or any provisioning step.
-$iconScript = @'
-$ErrorActionPreference = 'Stop'
-try {
-  [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-  Invoke-WebRequest -Uri 'https://buildmysandbox.com/favicon.ico' -OutFile 'C:\SandboxToolbox\BuildMySandbox.ico.part' -UseBasicParsing -TimeoutSec 10 -ErrorAction Stop
-  Move-Item -LiteralPath 'C:\SandboxToolbox\BuildMySandbox.ico.part' -Destination 'C:\SandboxToolbox\BuildMySandbox.ico' -Force
-} catch {}
-'@
-try {
-  $iconCommand = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($iconScript))
-  Start-Process -FilePath 'powershell.exe' -ArgumentList ('-NoLogo -NoProfile -WindowStyle Hidden -EncodedCommand ' + $iconCommand) -WindowStyle Hidden | Out-Null
-} catch { Write-BmsLog 'Optional Toolbox icon download could not be started.' }
 
 function Test-MicrosoftDnsProbe {
   try { return [bool](Resolve-DnsName 'www.microsoft.com' -Type A -QuickTimeout -ErrorAction Stop) }

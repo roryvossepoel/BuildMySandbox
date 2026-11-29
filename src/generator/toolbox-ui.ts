@@ -373,7 +373,7 @@ function Format-StepDetails {
 }
 
 function Refresh-State {
-  # The icon is optional and downloaded after this window starts.
+  # Recover gracefully if the bundled icon was temporarily unavailable at startup.
   if (-not $window.Icon -and (Test-Path -LiteralPath $IconPath)) {
     try {
       $window.Icon = [System.Windows.Media.Imaging.BitmapFrame]::Create([System.Uri]::new($IconPath))

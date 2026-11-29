@@ -284,7 +284,7 @@ function Invoke-BmsProcess {
 $ErrorActionPreference = 'Stop'
 try {
   $launch = $env:BMS_LAUNCH_SPEC | ConvertFrom-Json
-  $parameters = @{ FilePath = [string]$launch.FilePath; Wait = $true; PassThru = $true; ErrorAction = 'Stop' }
+  $parameters = @{ FilePath = [string]$launch.FilePath; WindowStyle = 'Hidden'; Wait = $true; PassThru = $true; ErrorAction = 'Stop' }
   if (-not [string]::IsNullOrWhiteSpace([string]$launch.Arguments)) { $parameters.ArgumentList = [string]$launch.Arguments }
   $installer = Start-Process @parameters
   if ($null -eq $installer.ExitCode) { throw 'The installer did not return an exit code.' }
@@ -336,7 +336,7 @@ function Invoke-BmsCommand {
   $prefix += 'Initialize-BmsStep -Id $env:BMS_STEP_ID -Name $env:BMS_STEP_NAME -StartedUtc $env:BMS_STEP_STARTED' + [Environment]::NewLine
   [IO.File]::WriteAllText($path, $prefix + $Code, [Text.Encoding]::UTF8)
   try {
-    Invoke-BmsProcess -FilePath 'powershell.exe' -Arguments ('-NoLogo -NoProfile -ExecutionPolicy Bypass -File "' + $path + '"') -Phase $Phase -TimeoutSeconds $TimeoutSeconds -SuccessCodes $SuccessCodes -ChildReportsProgress:$ChildReportsProgress
+    Invoke-BmsProcess -FilePath 'powershell.exe' -Arguments ('-NoLogo -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + $path + '"') -Phase $Phase -TimeoutSeconds $TimeoutSeconds -SuccessCodes $SuccessCodes -ChildReportsProgress:$ChildReportsProgress
   } finally {
     if (@(Get-BmsActiveOperations -Id $script:BmsStepId).Count -eq 0) { Remove-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue }
   }

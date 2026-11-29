@@ -71,6 +71,8 @@ test('embedded bootstrap round-trips Unicode PowerShell and never waits for DNS 
   assert.ok(payload);
   assert.equal(gunzipSync(Buffer.from(payload, 'base64')).toString('utf8'), runner);
   assert.doesNotMatch(xml, /Resolve-DnsName|Start-Sleep|netsh|Set-DnsClientServerAddress|while/);
+  assert.equal((xml.match(/powershell\.exe -NoLogo -NoProfile -WindowStyle Hidden /g) ?? []).length, 2,
+    'Both the bootstrap and its runner must start with their console hidden');
 });
 
 test('WSB generation is independent of browser localStorage', () => {

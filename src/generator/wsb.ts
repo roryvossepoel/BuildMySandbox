@@ -23,7 +23,7 @@ function compressRunner(runner: string): string {
 
 function buildBootstrap(runner: string): string {
   const payload = compressRunner(runner);
-  return `$root = 'C:\\SandboxToolbox'; New-Item -Path $root -ItemType Directory -Force | Out-Null; $runnerPath = Join-Path $root 'runner.ps1'; $bytes = [Convert]::FromBase64String('${payload}'); $input = [System.IO.MemoryStream]::new($bytes); $gzip = [System.IO.Compression.GZipStream]::new($input, [System.IO.Compression.CompressionMode]::Decompress); $reader = [System.IO.StreamReader]::new($gzip, [System.Text.Encoding]::UTF8); $script = $reader.ReadToEnd(); $reader.Dispose(); $gzip.Dispose(); $input.Dispose(); [System.IO.File]::WriteAllText($runnerPath, $script, [System.Text.Encoding]::UTF8); powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $runnerPath`;
+  return `$root = 'C:\\SandboxToolbox'; New-Item -Path $root -ItemType Directory -Force | Out-Null; $runnerPath = Join-Path $root 'runner.ps1'; $bytes = [Convert]::FromBase64String('${payload}'); $input = [System.IO.MemoryStream]::new($bytes); $gzip = [System.IO.Compression.GZipStream]::new($input, [System.IO.Compression.CompressionMode]::Decompress); $reader = [System.IO.StreamReader]::new($gzip, [System.Text.Encoding]::UTF8); $script = $reader.ReadToEnd(); $reader.Dispose(); $gzip.Dispose(); $input.Dispose(); [System.IO.File]::WriteAllText($runnerPath, $script, [System.Text.Encoding]::UTF8); powershell.exe -NoLogo -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File $runnerPath`;
 }
 
 export function generateWsb(profile: SandboxProfile, runner?: string): string {
@@ -57,8 +57,8 @@ export function generateWsb(profile: SandboxProfile, runner?: string): string {
     : '';
 
   const command = runner
-    ? `powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "${buildBootstrap(runner)}"`
-    : 'powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File C:\\SandboxBuilder\\runner.ps1';
+    ? `powershell.exe -NoLogo -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -Command "${buildBootstrap(runner)}"`
+    : 'powershell.exe -NoLogo -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\\SandboxBuilder\\runner.ps1';
 
   return `<Configuration>\n  <MemoryInMB>${memory}</MemoryInMB>\n  <Networking>${networking}</Networking>\n  <ClipboardRedirection>${clipboard}</ClipboardRedirection>\n  <vGPU>${vGpu}</vGPU>\n  <AudioInput>${audioInput}</AudioInput>\n  <VideoInput>${videoInput}</VideoInput>\n  <PrinterRedirection>${printerRedirection}</PrinterRedirection>\n  <ProtectedClient>${protectedClient}</ProtectedClient>${mappedFoldersXml}\n  <LogonCommand>\n    <Command>${escapeXml(command)}</Command>\n  </LogonCommand>\n</Configuration>\n`;
 }

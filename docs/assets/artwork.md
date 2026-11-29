@@ -13,6 +13,12 @@ The identical social JPEG is published at [`public/build-my-sandbox-social.jpg`]
 
 Brand colours: cream `#fffaf2`, navy `#26334b`, purple `#8b7cf6`, blue `#5ea8ff`, mint `#45cda3` and golden sand `#ffd45f`.
 
+## Toolbox icon
+
+[`src/assets/toolbox.ico`](../../src/assets/toolbox.ico) is a compact 64 × 64 version of the existing [`public/favicon.ico`](../../public/favicon.ico), with a 128-colour PNG frame inside the ICO container. It preserves the existing logo and is embedded in the generated runner, which writes it before creating the shortcuts or opening the Toolbox. No icon download is needed.
+
+Keep this asset below 2 KB when updating the logo, and run `npm test` to check the complete Sandbox command length. The larger website favicon is intentionally retained separately.
+
 ## Illustration brief
 
 The illustration was generated with the built-in image generation tool. The original website hero and a screenshot of the website header were supplied as references. The logo and text were composed separately from the existing SVG source so the original brand mark remains exact.

@@ -63,12 +63,22 @@ test('exported feature flags drive bounded fixes after the Toolbox starts', () =
     assert.ok(uiStart > 0);
     assert.ok(enabled.indexOf("Invoke-BmsStep -Id 'fix-dns-recovery'") > uiStart);
     assert.ok(enabled.indexOf("Invoke-BmsStep -Id 'fix-app-control'") > uiStart);
-    assert.ok(enabled.indexOf("Invoke-WebRequest -Uri 'https://buildmysandbox.com/favicon.ico'") > uiStart);
     assert.match(enabled, /\$deadline = \[DateTime\]::UtcNow.AddSeconds\(30\)/);
   } finally {
     if (prior) Object.defineProperty(globalThis, 'localStorage', prior);
     else delete (globalThis as any).localStorage;
   }
+});
+
+test('the Toolbox icon is bundled before shortcuts and UI without a network dependency', () => {
+  const runner = generateRunner([app('google-chrome')], { dnsRecovery: true });
+  const icon = runner.match(/\[IO.File\]::WriteAllBytes\(\$IconPath, \[Convert\]::FromBase64String\('([^']+)'\)\)/);
+  assert.ok(icon, 'The runner must materialize its own icon');
+  assert.deepEqual(Buffer.from(icon[1], 'base64'), readFileSync('src/assets/toolbox.ico'));
+  const iconWrite = runner.indexOf(icon[0]);
+  assert.ok(iconWrite < runner.indexOf('New-Shortcut -Path'));
+  assert.ok(iconWrite < runner.indexOf("Start-Process -FilePath 'powershell.exe' -ArgumentList $toolboxArgs"));
+  assert.doesNotMatch(runner, /https:\/\/buildmysandbox\.com\/favicon\.ico/);
 });
 
 test('first attempts and retries share deadlines, process locks and the bundled Chrome source', () => {

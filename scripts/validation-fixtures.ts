@@ -60,6 +60,12 @@ const manualProfiles = defaultManualProfiles.flatMap((profile) => [
     name: `${profile.name}-dns-recovery`,
     features: { ...profile.features, dnsRecovery: true },
   },
+  {
+    ...structuredClone(profile),
+    id: `${profile.id}-dns-appcontrol`,
+    name: `${profile.name}-dns-appcontrol`,
+    features: { ...profile.features, dnsRecovery: true, disableSmartAppControl: true },
+  },
 ]);
 
 const output = path.resolve('validation-output');

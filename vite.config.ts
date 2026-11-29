@@ -3,19 +3,21 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const chromeInstallerId = 'virtual:bms-chrome-installer';
+const toolboxIconId = 'virtual:bms-toolbox-icon';
 
 export default defineConfig({
   base: '/',
   plugins: [{
-    name: 'bms-chrome-installer',
+    name: 'bms-provisioning-assets',
     resolveId(id) {
-      if (id === chromeInstallerId) return '\0' + chromeInstallerId;
+      if (id === chromeInstallerId || id === toolboxIconId) return '\0' + id;
     },
     async load(id) {
-      if (id !== '\0' + chromeInstallerId) return;
-      const source = new URL('./public/installers/install-google-chrome.ps1', import.meta.url);
+      if (id !== '\0' + chromeInstallerId && id !== '\0' + toolboxIconId) return;
+      const isIcon = id === '\0' + toolboxIconId;
+      const source = new URL(isIcon ? './src/assets/toolbox.ico' : './public/installers/install-google-chrome.ps1', import.meta.url);
       this.addWatchFile(fileURLToPath(source));
-      return `export default ${JSON.stringify(await readFile(source, 'utf8'))};`;
+      return `export default ${JSON.stringify((await readFile(source)).toString(isIcon ? 'base64' : 'utf8'))};`;
     },
   }],
   build: {

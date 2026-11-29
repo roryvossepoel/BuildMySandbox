@@ -6,6 +6,14 @@ import path from 'node:path';
 const rawImports = {
   name: 'raw-imports',
   setup(builder) {
+    builder.onResolve({ filter: /^virtual:bms-toolbox-icon$/ }, () => ({
+      path: path.resolve('src/assets/toolbox.ico'),
+      namespace: 'base64',
+    }));
+    builder.onLoad({ filter: /.*/, namespace: 'base64' }, async (args) => ({
+      contents: (await readFile(args.path)).toString('base64'),
+      loader: 'text',
+    }));
     builder.onResolve({ filter: /^virtual:bms-chrome-installer$/ }, () => ({
       path: path.resolve('public/installers/install-google-chrome.ps1'),
       namespace: 'raw',

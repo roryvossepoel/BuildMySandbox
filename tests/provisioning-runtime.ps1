@@ -87,6 +87,27 @@ try {
     Copy-Item -LiteralPath $Helpers -Destination (Join-Path $testRoot 'ProvisioningHelpers.ps1')
     . $Helpers -BmsRootPath $testRoot
 
+    Add-Type -AssemblyName System.Drawing, PresentationCore
+    $iconBytes = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot '..\src\assets\toolbox.ico'))
+    $iconStream = [IO.MemoryStream]::new($iconBytes)
+    $icon = $null
+    $bitmap = $null
+    try {
+        $icon = [Drawing.Icon]::new($iconStream)
+        $bitmap = $icon.ToBitmap()
+        Assert-Check ($bitmap.Width -eq 64 -and $bitmap.Height -eq 64) 'bundled ICO decodes as a 64x64 Windows icon'
+    } finally {
+        if ($bitmap) { $bitmap.Dispose() }
+        if ($icon) { $icon.Dispose() }
+        $iconStream.Dispose()
+    }
+    $wpfStream = [IO.MemoryStream]::new($iconBytes)
+    try {
+        $frame = [Windows.Media.Imaging.BitmapFrame]::Create($wpfStream, [Windows.Media.Imaging.BitmapCreateOptions]::PreservePixelFormat, [Windows.Media.Imaging.BitmapCacheOption]::OnLoad)
+        $frame.Freeze()
+        Assert-Check ($frame.PixelWidth -eq 64 -and $frame.PixelHeight -eq 64) 'bundled ICO decodes as a 64x64 WPF window icon'
+    } finally { $wpfStream.Dispose() }
+
     # Extract only the generated functions; never run the runner or touch host DNS.
     & {
         $tokens = $null
@@ -199,6 +220,21 @@ try {
     try { Invoke-BmsCommand -Code 'exit 3010' -Phase 'Checking installation' -TimeoutSeconds 15 }
     catch { $failure = $_.Exception.Message }
     Assert-Check ($failure.Contains('exit code 3010')) 'command detection accepts only exit zero'
+
+    $consoleProbe = @'
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class BmsConsoleProbe { [DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow(); [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window); }'
+$visible = [BmsConsoleProbe]::IsWindowVisible([BmsConsoleProbe]::GetConsoleWindow())
+[IO.File]::WriteAllText((Join-Path $env:BMS_ROOT_PATH 'console-visible.txt'), [string]$visible)
+'@
+    $consoleProbePath = Join-Path $testRoot 'console-probe.ps1'
+    [IO.File]::WriteAllText($consoleProbePath, $consoleProbe, [Text.Encoding]::UTF8)
+    Initialize-BmsStep -Id 'hidden-process' -Name 'Hidden process'
+    Invoke-BmsProcess -FilePath 'powershell.exe' -Arguments ('-NoProfile -ExecutionPolicy Bypass -File "' + $consoleProbePath + '"') -TimeoutSeconds 30
+    Assert-Check ([IO.File]::ReadAllText((Join-Path $testRoot 'console-visible.txt')) -eq 'False') 'installer worker starts its child without a visible console'
+    Remove-Item -LiteralPath (Join-Path $testRoot 'console-visible.txt')
+    Initialize-BmsStep -Id 'hidden-command' -Name 'Hidden command'
+    Invoke-BmsCommand -Code $consoleProbe -Phase 'Checking installation' -TimeoutSeconds 30
+    Assert-Check ([IO.File]::ReadAllText((Join-Path $testRoot 'console-visible.txt')) -eq 'False') 'provisioning commands run without a visible PowerShell console'
 
     Invoke-BmsStep -Id 'child-failure' -Name 'Child failure' -Action {
         Write-BmsState -Status 'FAILED' -Message 'Download stalled: fixture detail.' -Force
