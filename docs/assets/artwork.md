@@ -15,9 +15,9 @@ Brand colours: cream `#fffaf2`, navy `#26334b`, purple `#8b7cf6`, blue `#5ea8ff`
 
 ## Toolbox icon
 
-[`src/assets/toolbox.ico`](../../src/assets/toolbox.ico) is a 64 × 64 version of the existing [`public/favicon.ico`](../../public/favicon.ico), using a standard 32-bit DIB frame with alpha and an AND mask. Its pixels use a compact 128-colour palette while the ICO retains the bitmap format accepted by Windows PowerShell 5.1 and WPF. It preserves the existing logo and is embedded in the generated runner, which writes it before creating the shortcuts or opening the Toolbox. No icon download is needed.
+The Toolbox embeds the original [`public/favicon.ico`](../../public/favicon.ico) byte for byte. This is the existing 200 × 200 icon with its original colours, smooth gradient and rounded transparent corners. The runner writes it before creating shortcuts or opening the Toolbox, so the desktop shortcut, window, taskbar and Toolbox header use the same original brand asset.
 
-Run `npm test` when updating this asset to check the complete Sandbox command length, and keep the Windows icon decoder checks green. The icon is written before the repeated UI and installation scripts so its base64 data does not disrupt their compression. The website favicon is retained separately.
+Run `npm test` when updating the brand assets to check both the exact embedded bytes and the complete Sandbox command length. Windows validation checks native shell icon extraction and WPF decoding. Preserve the website's existing artwork when changing its packaging.
 
 ## Illustration brief
 

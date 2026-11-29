@@ -70,11 +70,12 @@ test('exported feature flags drive bounded fixes after the Toolbox starts', () =
   }
 });
 
-test('the Toolbox icon is bundled before shortcuts and UI without a network dependency', () => {
+test('the original website icon is bundled unchanged before shortcuts and UI', () => {
   const runner = generateRunner([app('google-chrome')], { dnsRecovery: true });
   const icon = runner.match(/\[IO.File\]::WriteAllBytes\(\$IconPath, \[Convert\]::FromBase64String\('([^']+)'\)\)/);
   assert.ok(icon, 'The runner must materialize its own icon');
-  assert.deepEqual(Buffer.from(icon[1], 'base64'), readFileSync('src/assets/toolbox.ico'));
+  assert.deepEqual(Buffer.from(icon[1], 'base64'), readFileSync('public/favicon.ico'),
+    'Preserve the original website icon byte for byte');
   const iconWrite = runner.indexOf(icon[0]);
   assert.ok(iconWrite < runner.indexOf('New-Shortcut -Path'));
   assert.ok(iconWrite < runner.indexOf("Start-Process -FilePath 'powershell.exe' -ArgumentList $toolboxArgs"));

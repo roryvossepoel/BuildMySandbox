@@ -15,7 +15,7 @@ export default defineConfig({
     async load(id) {
       if (id !== '\0' + chromeInstallerId && id !== '\0' + toolboxIconId) return;
       const isIcon = id === '\0' + toolboxIconId;
-      const source = new URL(isIcon ? './src/assets/toolbox.ico' : './public/installers/install-google-chrome.ps1', import.meta.url);
+      const source = new URL(isIcon ? './public/favicon.ico' : './public/installers/install-google-chrome.ps1', import.meta.url);
       this.addWatchFile(fileURLToPath(source));
       return `export default ${JSON.stringify((await readFile(source)).toString(isIcon ? 'base64' : 'utf8'))};`;
     },

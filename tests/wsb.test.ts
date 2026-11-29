@@ -1,13 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
-import { generateWsb } from '../src/generator/wsb.js';
+import { encodeCompactBytes, generateWsb } from '../src/generator/wsb.js';
 import { createDefaultProfile, SANDBOX_BOOLEAN_KEYS } from '../src/configuration.js';
 
 const tags = {
   networking: 'Networking', clipboard: 'ClipboardRedirection', vGpu: 'vGPU',
   audioInput: 'AudioInput', videoInput: 'VideoInput', printerRedirection: 'PrinterRedirection', protectedClient: 'ProtectedClient',
 } as const;
+
+const entropyComment = (blocks: number) => '# ' + Array.from({ length: blocks }, (_, index) =>
+  createHash('sha256').update(`bms-transport-${index}`).digest('base64')).join('') + '\n';
+
+function commandFromWsb(xml: string): string {
+  const command = xml.match(/<Command>([\s\S]*?)<\/Command>/)?.[1];
+  assert.ok(command);
+  return command.replace(/&(amp|quot|apos|lt|gt);/g, (_, entity) =>
+    ({ amp: '&', quot: '"', apos: "'", lt: '<', gt: '>' })[entity]!);
+}
 
 test('empty setup emits all eight settings and explicitly disables optional host integration', () => {
   const xml = generateWsb(createDefaultProfile(), 'Write-Host ready');
@@ -73,6 +84,29 @@ test('embedded bootstrap round-trips Unicode PowerShell and never waits for DNS 
   assert.doesNotMatch(xml, /Resolve-DnsName|Start-Sleep|netsh|Set-DnsClientServerAddress|while/);
   assert.equal((xml.match(/powershell\.exe -NoLogo -NoProfile -WindowStyle Hidden /g) ?? []).length, 2,
     'Both the bootstrap and its runner must start with their console hidden');
+});
+
+test('compact transport preserves every byte using XML-safe single-code-unit characters', () => {
+  const bytes = Uint8Array.from({ length: 256 }, (_, index) => index);
+  const encoded = encodeCompactBytes(bytes);
+  assert.match(encoded, /^[\u0100-\u01ff]{256}$/u);
+  assert.equal(new Set(encoded).size, 256);
+  assert.deepEqual(Uint8Array.from(encoded, (character) => character.charCodeAt(0) - 0x100), bytes);
+});
+
+test('large Unicode runners use compact transport and round-trip after XML decoding', () => {
+  const runner = entropyComment(768) + 'Write-Host "café 🪣 — <xml> & O\'Brien"\r\n';
+  const command = commandFromWsb(generateWsb(createDefaultProfile(), runner));
+  const payload = command.match(/\$encoded = '([\u0100-\u01ff]+)'/u)?.[1];
+  assert.ok(payload, 'The large safe payload must force the compact fallback');
+  assert.equal(new Set(payload).size, 256, 'The fixture exercises the entire byte alphabet');
+  const compressed = Buffer.from([...payload].map((character) => character.charCodeAt(0) - 0x100));
+  assert.equal(gunzipSync(compressed).toString('utf8'), runner);
+  assert.ok(command.length < 31_000);
+});
+
+test('setups exceeding the compact command budget report an actionable error', () => {
+  assert.throws(() => generateWsb(createDefaultProfile(), entropyComment(1600)), /too large.*Select fewer tools/i);
 });
 
 test('WSB generation is independent of browser localStorage', () => {

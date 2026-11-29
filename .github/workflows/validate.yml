@@ -87,6 +87,9 @@ jobs:
       - name: Parse generated scripts with Windows PowerShell 5.1
         shell: powershell
         run: .\scripts\check-powershell.ps1
+      - name: Execute both WSB transports with Windows PowerShell 5.1
+        shell: powershell
+        run: .\tests\wsb-transport-runtime.ps1
       - name: Exercise download and installer timeouts
         shell: powershell
         run: .\tests\provisioning-runtime.ps1

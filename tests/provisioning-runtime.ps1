@@ -87,25 +87,35 @@ try {
     Copy-Item -LiteralPath $Helpers -Destination (Join-Path $testRoot 'ProvisioningHelpers.ps1')
     . $Helpers -BmsRootPath $testRoot
 
-    Add-Type -AssemblyName System.Drawing, PresentationCore
-    $iconBytes = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot '..\src\assets\toolbox.ico'))
-    $iconStream = [IO.MemoryStream]::new($iconBytes)
-    $icon = $null
-    $bitmap = $null
+    Add-Type -AssemblyName PresentationCore
+    Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class BmsRuntimeTestIconNative {
+    [DllImport("shell32.dll", EntryPoint = "ExtractIconExW", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+    public static extern uint ExtractIconEx(string fileName, int iconIndex, out IntPtr largeIcon, out IntPtr smallIcon, uint count);
+
+    [DllImport("user32.dll", ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool DestroyIcon(IntPtr icon);
+}
+'@
+    $iconPath = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\public\favicon.ico'))
+    $iconBytes = [IO.File]::ReadAllBytes($iconPath)
+    $largeIcon = [IntPtr]::Zero
+    $smallIcon = [IntPtr]::Zero
     try {
-        $icon = [Drawing.Icon]::new($iconStream)
-        $bitmap = $icon.ToBitmap()
-        Assert-Check ($bitmap.Width -eq 64 -and $bitmap.Height -eq 64) 'bundled ICO decodes as a 64x64 Windows icon'
+        $extracted = [BmsRuntimeTestIconNative]::ExtractIconEx($iconPath, 0, [ref]$largeIcon, [ref]$smallIcon, 1)
+        Assert-Check ($extracted -gt 0 -and $extracted -ne [uint32]::MaxValue -and $largeIcon -ne [IntPtr]::Zero -and $smallIcon -ne [IntPtr]::Zero) 'original site ICO yields valid large and small Windows Shell icons'
     } finally {
-        if ($bitmap) { $bitmap.Dispose() }
-        if ($icon) { $icon.Dispose() }
-        $iconStream.Dispose()
+        if ($largeIcon -ne [IntPtr]::Zero) { [void][BmsRuntimeTestIconNative]::DestroyIcon($largeIcon) }
+        if ($smallIcon -ne [IntPtr]::Zero -and $smallIcon -ne $largeIcon) { [void][BmsRuntimeTestIconNative]::DestroyIcon($smallIcon) }
     }
     $wpfStream = [IO.MemoryStream]::new($iconBytes)
     try {
         $frame = [Windows.Media.Imaging.BitmapFrame]::Create($wpfStream, [Windows.Media.Imaging.BitmapCreateOptions]::PreservePixelFormat, [Windows.Media.Imaging.BitmapCacheOption]::OnLoad)
         $frame.Freeze()
-        Assert-Check ($frame.PixelWidth -eq 64 -and $frame.PixelHeight -eq 64) 'bundled ICO decodes as a 64x64 WPF window icon'
+        Assert-Check ($frame.PixelWidth -eq 200 -and $frame.PixelHeight -eq 200) 'original site ICO decodes as a 200x200 WPF window icon'
     } finally { $wpfStream.Dispose() }
 
     # Extract only the generated functions; never run the runner or touch host DNS.

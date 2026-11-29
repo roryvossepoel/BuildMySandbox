@@ -2,6 +2,7 @@ import { gzip } from 'pako';
 import type { SandboxProfile } from '../types.js';
 
 const boolSetting = (value: boolean) => value ? 'Enable' : 'Disable';
+const commandLengthLimit = 31_000;
 
 const escapeXml = (value: string) =>
   value
@@ -17,13 +18,31 @@ function bytesToBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
-function compressRunner(runner: string): string {
-  return bytesToBase64(gzip(new TextEncoder().encode(runner), { level: 9 }));
+export function encodeCompactBytes(bytes: Uint8Array): string {
+  // One UTF-16 code unit per byte. This range contains no XML delimiters,
+  // PowerShell quotes, whitespace, controls or surrogate code points.
+  let encoded = '';
+  for (const byte of bytes) encoded += String.fromCharCode(0x100 + byte);
+  return encoded;
 }
 
-function buildBootstrap(runner: string): string {
-  const payload = compressRunner(runner);
-  return `$root = 'C:\\SandboxToolbox'; New-Item -Path $root -ItemType Directory -Force | Out-Null; $runnerPath = Join-Path $root 'runner.ps1'; $bytes = [Convert]::FromBase64String('${payload}'); $input = [System.IO.MemoryStream]::new($bytes); $gzip = [System.IO.Compression.GZipStream]::new($input, [System.IO.Compression.CompressionMode]::Decompress); $reader = [System.IO.StreamReader]::new($gzip, [System.Text.Encoding]::UTF8); $script = $reader.ReadToEnd(); $reader.Dispose(); $gzip.Dispose(); $input.Dispose(); [System.IO.File]::WriteAllText($runnerPath, $script, [System.Text.Encoding]::UTF8); powershell.exe -NoLogo -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File $runnerPath`;
+function buildBootstrap(compressed: Uint8Array, compact: boolean): string {
+  const decode = compact
+    ? `$encoded = '${encodeCompactBytes(compressed)}'; [byte[]]$bytes = New-Object byte[] $encoded.Length; for ($i = 0; $i -lt $encoded.Length; $i++) { $bytes[$i] = [int]$encoded[$i] - 256 };`
+    : `$bytes = [Convert]::FromBase64String('${bytesToBase64(compressed)}');`;
+  return `$root = 'C:\\SandboxToolbox'; New-Item -Path $root -ItemType Directory -Force | Out-Null; $runnerPath = Join-Path $root 'runner.ps1'; ${decode} $input = [System.IO.MemoryStream]::new($bytes); $gzip = [System.IO.Compression.GZipStream]::new($input, [System.IO.Compression.CompressionMode]::Decompress); $reader = [System.IO.StreamReader]::new($gzip, [System.Text.Encoding]::UTF8); $script = $reader.ReadToEnd(); $reader.Dispose(); $gzip.Dispose(); $input.Dispose(); [System.IO.File]::WriteAllText($runnerPath, $script, [System.Text.Encoding]::UTF8); powershell.exe -NoLogo -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File $runnerPath`;
+}
+
+function buildRunnerCommand(runner: string): string {
+  const compressed = gzip(new TextEncoder().encode(runner), { level: 9 });
+  const commandFor = (compact: boolean) =>
+    `powershell.exe -NoLogo -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -Command "${buildBootstrap(compressed, compact)}"`;
+  let command = commandFor(false);
+  if (command.length >= commandLengthLimit) command = commandFor(true);
+  if (command.length >= commandLengthLimit) {
+    throw new Error('This Sandbox setup is too large for Windows to start. Select fewer tools and download it again.');
+  }
+  return command;
 }
 
 export function generateWsb(profile: SandboxProfile, runner?: string): string {
@@ -57,7 +76,7 @@ export function generateWsb(profile: SandboxProfile, runner?: string): string {
     : '';
 
   const command = runner
-    ? `powershell.exe -NoLogo -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -Command "${buildBootstrap(runner)}"`
+    ? buildRunnerCommand(runner)
     : 'powershell.exe -NoLogo -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\\SandboxBuilder\\runner.ps1';
 
   return `<Configuration>\n  <MemoryInMB>${memory}</MemoryInMB>\n  <Networking>${networking}</Networking>\n  <ClipboardRedirection>${clipboard}</ClipboardRedirection>\n  <vGPU>${vGpu}</vGPU>\n  <AudioInput>${audioInput}</AudioInput>\n  <VideoInput>${videoInput}</VideoInput>\n  <PrinterRedirection>${printerRedirection}</PrinterRedirection>\n  <ProtectedClient>${protectedClient}</ProtectedClient>${mappedFoldersXml}\n  <LogonCommand>\n    <Command>${escapeXml(command)}</Command>\n  </LogonCommand>\n</Configuration>\n`;

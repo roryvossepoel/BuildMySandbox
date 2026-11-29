@@ -7,7 +7,7 @@ const rawImports = {
   name: 'raw-imports',
   setup(builder) {
     builder.onResolve({ filter: /^virtual:bms-toolbox-icon$/ }, () => ({
-      path: path.resolve('src/assets/toolbox.ico'),
+      path: path.resolve('public/favicon.ico'),
       namespace: 'base64',
     }));
     builder.onLoad({ filter: /.*/, namespace: 'base64' }, async (args) => ({
