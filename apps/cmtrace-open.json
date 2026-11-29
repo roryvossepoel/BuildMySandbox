@@ -4,7 +4,7 @@
   "name": "CMTrace Open",
   "description": "Modern CMTrace-inspired log viewer for Windows troubleshooting.",
   "publisher": "Adam Gell",
-  "homepage": "https://cmtrace.dev",
+  "homepage": "https://cmtraceopen.com/",
   "category": "troubleshooting",
   "architectures": ["x64"],
   "dependencies": ["webview2"],

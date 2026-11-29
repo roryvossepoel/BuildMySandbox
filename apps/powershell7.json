@@ -10,8 +10,8 @@
   "dependencies": [],
   "install": {
     "type": "msi",
-    "url": "https://github.com/PowerShell/PowerShell/releases/download/v7.6.6/PowerShell-7.6.6-win-x64.msi",
-    "fileName": "PowerShell-7.6.6-win-x64.msi",
+    "url": "https://github.com/PowerShell/PowerShell/releases/download/v7.6.10/PowerShell-7.6.10-win-x64.msi",
+    "fileName": "PowerShell-7.6.10-win-x64.msi",
     "silentArgs": "/qn /norestart"
   },
   "detection": {

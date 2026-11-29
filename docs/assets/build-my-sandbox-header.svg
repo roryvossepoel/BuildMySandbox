@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="title desc">
+  <title id="title">Build My Sandbox — Build a Windows playground worth playing in.</title>
+  <desc id="desc">Pick tools, tweak settings and export your Windows Sandbox. A compact header in the Build My Sandbox website colours, with its sandpit and shovel logo.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1280" y2="320" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fffaf0"/>
+      <stop offset=".58" stop-color="#f6f7ff"/>
+      <stop offset="1" stop-color="#ecf6ff"/>
+    </linearGradient>
+    <linearGradient id="logo" x1="8" y1="6" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8b7cf6"/>
+      <stop offset="1" stop-color="#5ea8ff"/>
+    </linearGradient>
+    <linearGradient id="tray" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#a7c7ff"/>
+      <stop offset="1" stop-color="#8179d7"/>
+    </linearGradient>
+    <linearGradient id="sand" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffe8aa"/>
+      <stop offset="1" stop-color="#f3cf7c"/>
+    </linearGradient>
+    <g id="brand-mark">
+      <rect width="64" height="64" rx="18" fill="url(#logo)"/>
+      <path d="M14 37h36l-4 14H18l-4-14Z" fill="#ffd45f"/>
+      <path d="M19 35c3-7 8-11 13-11s10 4 13 11H19Z" fill="#f5d58f"/>
+      <path d="M38 14c5 1 9 5 10 10-5 0-9-2-12-5l2-5Z" fill="#fff" opacity=".95"/>
+      <path d="M37 16 29 35" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="26" cy="19" r="4" fill="#fff" opacity=".9"/>
+    </g>
+  </defs>
+  <style>
+    text { font-family: 'Segoe UI', Arial, sans-serif; }
+    .brand { font-size: 27px; font-weight: 700; fill: #27324a; }
+    .headline { font-size: 40px; font-weight: 700; fill: #27324a; }
+    .body { font-size: 22px; fill: #59657a; }
+    .icon { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; }
+  </style>
+
+  <rect x="1" y="1" width="1278" height="318" rx="24" fill="url(#background)" stroke="#e2e6ee"/>
+  <path d="M25 2H1255" stroke="#d3c9f8" stroke-width="3" stroke-linecap="round"/>
+
+  <use href="#brand-mark" transform="translate(54 39) scale(.75)"/>
+  <text x="118" y="72" class="brand">Build My Sandbox</text>
+  <text x="54" y="147" class="headline">Build a Windows playground</text>
+  <text x="54" y="195" class="headline" style="fill:#7568c8">worth playing in.</text>
+  <text x="56" y="251" class="body">Pick tools. Tweak settings. Export your Sandbox.</text>
+
+  <!-- Decorative tool tiles echo the website's Toy Box; this is not a UI screenshot. -->
+  <g transform="translate(892 34)">
+    <circle cx="150" cy="130" r="119" fill="#e8effb"/>
+    <circle cx="276" cy="49" r="6" fill="#ffd45f"/>
+    <circle cx="12" cy="154" r="5" fill="#c5b8f1"/>
+    <path d="M302 177v12m-6-6h12" stroke="#a6cdbc" stroke-width="3" stroke-linecap="round"/>
+
+    <g transform="translate(12 31) rotate(-8 38 38)">
+      <rect x="0" y="5" width="76" height="76" rx="19" fill="#d7e4f4"/>
+      <rect width="76" height="76" rx="19" fill="#fff" stroke="#e1e7f0"/>
+      <rect x="15" y="18" width="46" height="39" rx="8" fill="#8b7cf6"/>
+      <path d="m25 29 10 8-10 8m18 0h8" stroke="#fff" class="icon"/>
+    </g>
+
+    <g transform="translate(209 20) rotate(9 38 38)">
+      <rect x="0" y="5" width="76" height="76" rx="19" fill="#d7e4f4"/>
+      <rect width="76" height="76" rx="19" fill="#fff" stroke="#e1e7f0"/>
+      <g stroke="#589f88" class="icon">
+        <path d="M21 23h34M21 38h34M21 53h34"/>
+        <rect x="29" y="18" width="9" height="10" rx="3" fill="#fff"/>
+        <rect x="43" y="33" width="9" height="10" rx="3" fill="#fff"/>
+        <rect x="25" y="48" width="9" height="10" rx="3" fill="#fff"/>
+      </g>
+    </g>
+
+    <ellipse cx="150" cy="239" rx="119" ry="12" fill="#cbd7e9" opacity=".5"/>
+    <path d="M31 153c0-14 11-25 25-25h190c14 0 25 11 25 25v55c0 16-13 29-29 29H60c-16 0-29-13-29-29Z" fill="url(#tray)"/>
+    <rect x="41" y="138" width="220" height="63" rx="22" fill="url(#sand)"/>
+    <path d="M48 185c32-14 54-14 81-3s60 13 124-1" fill="none" stroke="#e9bd67" stroke-width="3" opacity=".45"/>
+    <circle cx="72" cy="162" r="2" fill="#fff4d5"/>
+    <circle cx="234" cy="171" r="2" fill="#e6b867"/>
+    <circle cx="96" cy="187" r="2" fill="#fff4d5"/>
+    <circle cx="205" cy="151" r="2" fill="#fff4d5"/>
+
+    <g transform="translate(114 66) rotate(12 38 50)">
+      <path d="M29 47h16v62H29Z" fill="#f5c74e"/>
+      <path d="M15 11h44v21c0 12-9 22-22 22S15 44 15 32Z" fill="#ffd45f"/>
+      <path d="M26 22h22v10c0 6-5 11-11 11s-11-5-11-11Z" fill="#e8effb"/>
+      <path d="M15 99h44v25c0 17-22 30-22 30s-22-13-22-30Z" fill="#ffd45f"/>
+      <path d="M37 109v26" stroke="#e8b53b" stroke-width="3" stroke-linecap="round"/>
+    </g>
+
+    <rect x="119" y="207" width="64" height="23" rx="8" fill="#f1f4ff" opacity=".95"/>
+    <text x="151" y="224" text-anchor="middle" font-size="16" font-weight="700" fill="#6558af">.wsb</text>
+  </g>
+</svg>

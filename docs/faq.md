@@ -18,7 +18,7 @@ Yes. A profile selects applications and the generator resolves their declared de
 
 ## Can a mapped folder be read-only?
 
-Yes, and read-only should be preferred when the Sandbox only needs to consume host files. Build My Sandbox maps Host Downloads read-only by default and exposes write access as a separate option.
+Yes, and read-only should be preferred when the Sandbox only needs to consume host files. Host Downloads sharing is opt-in; when enabled, Build My Sandbox maps it read-only and exposes write access as a separate option.
 
 ## Why does the runner not use Expand-Archive?
 

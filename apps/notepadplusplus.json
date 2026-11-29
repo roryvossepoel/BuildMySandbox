@@ -10,8 +10,8 @@
   "dependencies": [],
   "install": {
     "type": "exe",
-    "url": "https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.9.8/npp.8.9.8.Installer.x64.exe",
-    "fileName": "npp.8.9.8.Installer.x64.exe",
+    "url": "https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.9.9.1/npp.8.9.9.1.Installer.x64.exe",
+    "fileName": "npp.8.9.9.1.Installer.x64.exe",
     "silentArgs": "/S"
   },
   "detection": {

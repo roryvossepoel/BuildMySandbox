@@ -1,101 +1,113 @@
 # Build My Sandbox
 
-**Build a Windows playground worth playing in.**
+![Build My Sandbox — Build a Windows playground worth playing in. Pick tools, tweak settings and export your Sandbox.](docs/assets/build-my-sandbox-header.svg)
 
-Build My Sandbox is an open-source, browser-based builder for Windows Sandbox. Pick the tools and Sandbox features you need, inspect the generated `.wsb` and PowerShell, then download a ready-to-use Sandbox configuration or a complete bundle.
+[![Validation](https://github.com/roryvossepoel/BuildMySandbox/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/roryvossepoel/BuildMySandbox/actions/workflows/validate.yml)
+[![Website](https://img.shields.io/badge/Open%20the%20builder-buildmysandbox.com-7568c8)](https://buildmysandbox.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-e6b84d)](LICENSE)
 
-Website: https://buildmysandbox.com/
+Build My Sandbox is an open-source builder for **Windows Sandbox**. Choose your tools, adjust the Sandbox settings and download a configuration that sets up your workspace when it starts. Follow installation progress and launch your tools from the included Toolbox.
 
-## What it does
+**[Open the builder →](https://buildmysandbox.com/)** · [FAQ](https://buildmysandbox.com/faq.html) · [Changelog](https://buildmysandbox.com/changelog.html) · [Contributing](CONTRIBUTING.md)
 
-1. Start empty and pick the tools you need from the Toy Box.
-2. Configure Windows Sandbox features such as memory, clipboard, vGPU and host-folder sharing.
-3. Optionally enable targeted Sandbox fixes when a host needs them.
-4. Review the generated WSB and PowerShell before launch.
-5. Download a `.wsb` file or the complete bundle.
-6. Follow provisioning live in the Build My Sandbox Toolbox inside Windows Sandbox.
+The builder runs in your browser. No account or local installation of Build My Sandbox is required.
 
-The core generator runs client-side. No account, database or application backend is required.
+## From an empty Sandbox to your own toolbox
 
-## Toolbox experience
+1. **Pick your tools.** Add the apps you need from the alphabetically sorted Toy Box. Required dependencies are included automatically.
+2. **Make it yours.** Set memory, clipboard, vGPU and mapped folders. Enable optional fixes only when your Windows host needs them.
+3. **Review and export.** Inspect the generated `.wsb` and PowerShell, then download the configuration or the complete bundle.
+4. **Open your `.wsb`.** Windows Sandbox starts, the selected tools are provisioned and the Toolbox shows their progress.
 
-Generated Sandboxes include the Build My Sandbox Toolbox. It opens automatically while provisioning runs and shows each tool or fix as Pending, Installing, Ready or Failed.
+To run the generated configuration, Windows Sandbox must be available and enabled on your Windows host. Provisioning needs internet access to download the selected tools. The [FAQ](https://buildmysandbox.com/faq.html) covers requirements, supported settings and troubleshooting, with links to Microsoft documentation.
 
-After provisioning, supported tools expose useful actions directly in the Toolbox. Examples include:
+### What you download
 
-- start an installed or portable application;
-- open Chrome or Firefox in a private browsing mode;
-- launch PowerShell 7 as SYSTEM when PsExec is part of the build;
-- launch Command Prompt or Windows PowerShell 5 as SYSTEM through PsExec;
-- retry a failed provisioning step without rebuilding the entire Sandbox.
+| Export | Contents | Use it for |
+| --- | --- | --- |
+| **`.wsb` file** | Windows Sandbox settings with the PowerShell bootstrap embedded | Starting your configured Sandbox directly |
+| **Complete bundle** | The same `.wsb`, plus `runner.ps1`, `configuration.json` and `README.txt` | Reviewing, keeping or customizing the generated files |
 
-Dependencies such as Microsoft Edge WebView2 Runtime stay visible for transparency, but do not receive a launch button when there is nothing useful to start.
+The `.wsb` is self-contained as a configuration; application installers are downloaded when provisioning runs. The separate `runner.ps1` in the bundle is a readable copy for inspection and customization.
 
-## Windows Sandbox knowledge
+## A Toolbox that stays useful
 
-The website FAQ includes Windows Sandbox basics, Toolbox behavior, troubleshooting notes and links to the official Microsoft Learn documentation. Microsoft documentation remains the source of truth for Windows Sandbox behavior and supported configuration settings.
+The **Build My Sandbox Toolbox** opens while provisioning runs and shows each tool or fix as **Pending**, **Installing**, **Ready** or **Failed**.
 
-See the [FAQ](https://buildmysandbox.com/faq.html) and the [Changelog](https://buildmysandbox.com/changelog.html).
+| Action | Available when |
+| --- | --- |
+| **Start an app** | Its installation is ready and a launch action is defined |
+| **Open a private browser window** | Chrome or Firefox is installed |
+| **PowerShell 7 as SYSTEM** | Both PowerShell 7 and PsExec are included in the build |
+| **Command Prompt or Windows PowerShell 5 as SYSTEM** | PsExec is included in the build |
+| **Retry** | An app installation failed and you want to try it again inside the current Sandbox |
 
-## Repository structure
+Dependencies remain visible, too. For example, CMTrace Open brings in **Microsoft Edge WebView2 Runtime**. The runtime shows its installation status without an unnecessary launch button.
 
-```text
-build-my-sandbox/
-├── apps/               # Declarative application manifests
-├── profiles/           # Sandbox configuration data
-├── schemas/            # JSON schemas for manifests and profiles
-├── templates/          # WSB and PowerShell templates
-├── src/                # Website, generator and Toolbox UI
-├── docs/               # Additional documentation
-├── examples/           # Reference examples
-└── .github/workflows/  # Validation and GitHub Pages deployment
+## Pick the tools you need
+
+| Area | Tools |
+| --- | --- |
+| Browsers | Google Chrome, Mozilla Firefox |
+| Editors and shells | Notepad++, PowerShell 7, Visual Studio Code |
+| Logs and diagnostics | CMTrace Classic, CMTrace Open, Process Explorer, Process Monitor, Sigcheck |
+| Packaging and utilities | 7-Zip, IconsExtract, Orca MSI Editor, PsExec, Regshot, UninstallView |
+| Dependencies | Microsoft Edge WebView2 Runtime |
+
+The [application manifests](apps/) define downloads, detection, dependencies and launch actions. Some download URLs track the vendor's current release; others pin a specific version.
+
+**Architecture support is per app.** Where separate installers are needed, the installation logic can select the appropriate package for x64 or ARM64. This does not mean every catalog app has a native ARM64 build; check the relevant manifest and vendor support for your device.
+
+Missing something? [Request a tool](https://github.com/roryvossepoel/BuildMySandbox/issues/new?template=tool-request.yml) or contribute a manifest.
+
+## Built to inspect and adapt
+
+- **Generate locally.** The browser creates the configuration and scripts without an application backend or database.
+- **Keep the output readable.** Generated `.wsb` and PowerShell files can be reviewed and edited.
+- **Describe apps as data.** Manifests keep package details and launch actions separate from the website UI.
+- **Declare dependencies.** Required runtimes and tools are resolved before provisioning.
+- **Choose host integration explicitly.** Clipboard, mapped folders and other Sandbox settings are visible in the builder.
+
+## Run the builder locally
+
+Use the [website](https://buildmysandbox.com/) to build a Sandbox, or fork this repository to change the builder itself. You can also [download the source ZIP](https://github.com/roryvossepoel/BuildMySandbox/archive/refs/heads/main.zip).
+
+For development, use **Node.js 22** and npm, matching the repository's CI environment:
+
+```bash
+git clone https://github.com/roryvossepoel/BuildMySandbox.git
+cd BuildMySandbox
+npm ci
+npm run dev
 ```
 
-## Design principles
+Open the local URL printed by Vite. Before submitting a change, check TypeScript and build the production site:
 
-- **Windows Sandbox as code** — configurations should be repeatable and shareable.
-- **Apps are data** — adding a tool should normally mean adding or updating a manifest rather than changing the UI.
-- **Dependencies are explicit** — for example CMTrace Open declares WebView2 as a dependency.
-- **Architecture-aware where needed** — packages can adapt to x64 and ARM64 when vendors publish different installers.
-- **Client-side generation** — generated configurations stay in the browser unless the user chooses to download or share them.
-- **Readable output** — generated `.wsb` and PowerShell remain inspectable and editable.
-- **Useful after provisioning** — the Toolbox exposes sensible launch and recovery actions.
-- **Safe defaults** — networking is required for startup downloads; host integrations such as clipboard and mapped folders remain explicit choices.
+```bash
+npm run check
+npm run build
+```
 
-## Application catalog
+`npm run preview` serves the production build locally. The CI workflow also checks catalog consistency, JSON syntax and internal site links.
 
-The catalog currently includes tools such as:
+### Repository map
 
-- 7-Zip
-- CMTrace Classic
-- CMTrace Open
-- Google Chrome
-- IconsExtract
-- Mozilla Firefox
-- Notepad++
-- Orca MSI Editor
-- PowerShell 7
-- Process Explorer
-- Process Monitor
-- PsExec
-- Regshot
-- Sigcheck
-- UninstallView
-- Visual Studio Code
-- Microsoft Edge WebView2 Runtime (dependency only)
+| Location | Purpose |
+| --- | --- |
+| [`apps/`](apps/) | Application manifests, dependencies and launch actions |
+| [`src/`](src/) | Website, configuration generator and Toolbox UI |
+| [`public/`](public/) | Static assets and app-specific installer scripts |
+| [`profiles/`](profiles/), [`schemas/`](schemas/) | Sandbox configuration data and JSON schemas |
+| [`templates/`](templates/), [`examples/`](examples/) | Templates and reference examples |
+| [`docs/`](docs/) | Project documentation and test notes |
+| [`scripts/`](scripts/), [`.github/workflows/`](.github/workflows/) | Validation and GitHub Pages deployment |
 
-## Contributing
+## Contributing and security
 
-Contributions are welcome for app manifests, launch actions, documentation, validation improvements and generator features. See [CONTRIBUTING.md](CONTRIBUTING.md).
+App manifests, useful launch actions, documentation and generator improvements are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution workflow and [report a bug](https://github.com/roryvossepoel/BuildMySandbox/issues/new?template=bug-report.yml) with the relevant logs and host architecture.
 
-For a missing application, the website links directly to the repository's Tool Request issue form.
-
-## Security
-
-Windows Sandbox is disposable and isolated, but it is not a universal malware-analysis boundary. Networking, clipboard redirection and mapped folders can intentionally create paths between the host and Sandbox.
-
-Read [SECURITY.md](SECURITY.md) for vulnerability reporting and [docs/security.md](docs/security.md) for the project's Sandbox security model.
+Windows Sandbox is disposable, but networking, clipboard redirection and mapped folders can create paths to the host or network. Review generated scripts and shared-folder settings before running a configuration from someone else. See the [security model](docs/security.md) and [SECURITY.md](SECURITY.md) for vulnerability reporting.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Build My Sandbox is licensed under the [MIT License](LICENSE).

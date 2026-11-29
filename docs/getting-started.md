@@ -32,14 +32,15 @@ or a complete bundle containing:
 My-Sandbox/
 ├── My-Sandbox.wsb
 ├── runner.ps1
-└── configuration.json
+├── configuration.json
+└── README.txt
 ```
 
 The generated `.wsb` contains the bootstrap required to start provisioning inside Windows Sandbox. `runner.ps1` is included separately in the bundle so it can be reviewed or customized.
 
 ## Provisioning experience
 
-When a generated Sandbox starts, Build My Sandbox shows a provisioning window with per-step states such as Pending, Installing, Ready and Failed. Supported tools can expose launch actions that become Start menu shortcuts and buttons in the provisioning UI.
+When a generated Sandbox starts, the Build My Sandbox Toolbox shows per-step states such as Pending, Installing, Ready and Failed. Supported tools expose launch buttons in the Toolbox, and failed app installations can be retried there. A single Toolbox shortcut on the desktop and in the Start menu lets you reopen it after provisioning.
 
 ## Development status
 

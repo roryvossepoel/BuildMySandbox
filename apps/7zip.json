@@ -10,8 +10,8 @@
   "dependencies": [],
   "install": {
     "type": "exe",
-    "url": "https://github.com/ip7z/7zip/releases/download/26.03/7z2603-x64.exe",
-    "fileName": "7z2603-x64.exe",
+    "url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.exe",
+    "fileName": "7z2606-x64.exe",
     "silentArgs": "/S"
   },
   "detection": {
