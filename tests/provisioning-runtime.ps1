@@ -91,16 +91,31 @@ try {
         $fixture = Start-HttpFixture -Mode $mode
         $output = Join-Path $testRoot ($mode + '.bin')
         $failure = ''
+        $failureRecord = $null
         $timer = [Diagnostics.Stopwatch]::StartNew()
         try {
             Download-File -Url $fixture.Url -Output $output -Description $mode -ConnectTimeoutSeconds 1 -StallTimeoutSeconds 1 -TotalTimeoutSeconds 2
-        } catch { $failure = $_.Exception.Message }
+        } catch {
+            $failure = $_.Exception.Message
+            $failureRecord = $_
+        }
         finally {
             $timer.Stop()
+            $fixtureState = $fixture.Job.State
             Stop-Job -Job $fixture.Job
+            if ($failureRecord) {
+                Write-Host ("Fixture {0}: state={1}, elapsed={2:N3}s, error={3}" -f $mode, $fixtureState, $timer.Elapsed.TotalSeconds, $failure)
+                Write-Host $failureRecord.Exception.ToString()
+                Write-Host $failureRecord.InvocationInfo.PositionMessage
+                Write-Host $failureRecord.ScriptStackTrace
+                Receive-Job -Job $fixture.Job -Keep -ErrorAction Continue 2>&1 | ForEach-Object { Write-Host ("Fixture job output: " + [string]$_) }
+                foreach ($childJob in $fixture.Job.ChildJobs) {
+                    foreach ($jobError in $childJob.Error) { Write-Host ("Fixture job error: " + [string]$jobError) }
+                }
+            }
         }
         if ($mode -in @('known', 'unknown')) {
-            Assert-Check (-not $failure) "$mode-length download succeeds"
+            Assert-Check (-not $failure) "$mode-length download succeeds. Actual error: $failure"
             Assert-Check ([IO.File]::ReadAllText($output) -eq 'BMS!') "$mode-length content is complete"
             $state = Read-BmsJsonFile -Path (Join-Path $testRoot ('State\' + $mode + '.json'))
             $expectedLength = if ($mode -eq 'known') { 4 } else { -1 }
