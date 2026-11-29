@@ -93,6 +93,9 @@ jobs:
       - name: Exercise download and installer timeouts
         shell: powershell
         run: .\tests\provisioning-runtime.ps1
+      - name: Exercise WebView2 detection and native installer selection
+        shell: powershell
+        run: .\tests\webview2-runtime.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: sandbox-manual-tests

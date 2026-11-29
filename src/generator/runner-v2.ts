@@ -1,6 +1,7 @@
 import type { AppManifest } from '../types.js';
 import { psQuote, utf8Base64 } from './powershell.js';
 import { provisioningHelpers } from './provisioning-helpers.js';
+import { webview2Helpers } from './webview2.js';
 import { generateInstallBlock, generateRetryScript } from './provisioning-install.js';
 import { generateToolboxUi, type ToolboxStep } from './toolbox-ui.js';
 import toolboxIconBase64 from 'virtual:bms-toolbox-icon';
@@ -16,6 +17,7 @@ export function generateProvisioningArtifacts(
   apps: AppManifest[],
   features: Record<string, boolean> = {},
 ): ProvisioningArtifacts {
+  const helpers = provisioningHelpers + (apps.some(app => app.id === 'webview2') ? webview2Helpers : '');
   const steps: ToolboxStep[] = [
     ...(features.dnsRecovery ? [{ id: 'fix-dns-recovery', name: 'DNS recovery' }] : []),
     ...(features.disableSmartAppControl ? [{ id: 'fix-app-control', name: 'App Control performance fix' }] : []),
@@ -69,7 +71,7 @@ try {
   exit 0
 }
 try {
-[IO.File]::WriteAllText($HelpersPath, ${psQuote(provisioningHelpers)}, [Text.Encoding]::UTF8)
+[IO.File]::WriteAllText($HelpersPath, ${psQuote(helpers)}, [Text.Encoding]::UTF8)
 . $HelpersPath
 Write-BmsLog 'Starting Build My Sandbox provisioning.'
 $IconPath = Join-Path $Root 'BuildMySandbox.ico'
@@ -129,7 +131,7 @@ Write-BmsLog 'Initial provisioning pass finished. See the Toolbox for per-tool r
   if ($runnerLock) { $runnerLock.Dispose() }
 }
 `;
-  return { runner, ui, helpers: provisioningHelpers, retryScripts };
+  return { runner, ui, helpers, retryScripts };
 }
 
 export function generateRunner(apps: AppManifest[], features: Record<string, boolean> = {}): string {

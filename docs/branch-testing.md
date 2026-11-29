@@ -55,6 +55,22 @@ These fixes affect only the Sandbox guest. Choose them based on your device's ne
 
 The matching `-dns-recovery.wsb` and `-dns-appcontrol.wsb` files perform the same checks with the selected fixes enabled. All variants include a matching configuration JSON for inspecting or importing their settings.
 
+### WebView2 in test 02
+
+WebView2 now checks for an installed Evergreen Runtime before downloading. When installation is needed, it uses Microsoft's full native ARM64 or x64 Evergreen Standalone Installer through the Toolbox's download and installer monitoring. The runtime is checked again before the step becomes Ready. The first attempt and Retry follow the same path.
+
+On ARM64, the downloaded package is `MicrosoftEdgeWebView2RuntimeInstallerARM64.exe`; on x64 it is `MicrosoftEdgeWebView2RuntimeInstallerX64.exe`. The complete installer is substantially larger than the earlier bootstrapper, so expect a visible package download. WebView2 remains a dependency without a launch button. After it becomes Ready, start **CMTrace Open** and confirm that its window renders.
+
+The earlier `-2147219198` (`0x80040902`) installer failure is not treated as success. The standalone route avoids the bootstrapper's secondary download, but its effect on that specific failure still needs an actual Sandbox test. If WebView2 fails again, save the Toolbox log and Microsoft's installer logs before closing the Sandbox:
+
+- `C:\Windows\Temp\msedge_installer.log`
+- `C:\ProgramData\Microsoft\EdgeUpdate\Log\MicrosoftEdgeUpdate.log`
+- If those are absent, look for the same filenames under `%LOCALAPPDATA%\Temp`.
+
+These are Microsoft's documented [installation and update log locations](https://learn.microsoft.com/en-us/troubleshoot/microsoft-edge/manageability/update-install-rollback-failures). The [WebView2 distribution guide](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution) describes runtime detection and silent standalone installation.
+
+### Toolbox checks
+
 During provisioning, check that the Toolbox opens promptly, shows the actual current phase and useful elapsed/download information, and ends in either Ready or a visible error. A failed tool must not silently prevent unrelated tools from being attempted.
 
 Check the Build My Sandbox logo on the desktop shortcut, in the Toolbox title bar and header, and on the taskbar. Installation PowerShell windows should stay hidden; progress remains in the Toolbox.

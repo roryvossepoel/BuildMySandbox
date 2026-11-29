@@ -11,13 +11,13 @@
     "versionPolicy": "evergreen",
     "channel": "stable",
     "packageArchitecture": "auto",
-    "architectureNote": "The Microsoft bootstrapper selects the matching runtime architecture."
+    "architectureNote": "Uses an existing registered runtime when available. Otherwise downloads Microsoft's native ARM64 or x64 Evergreen Standalone Installer."
   },
   "dependencies": [],
   "install": {
     "type": "exe",
-    "url": "https://go.microsoft.com/fwlink/p/?LinkId=2124703",
-    "fileName": "MicrosoftEdgeWebview2Setup.exe",
+    "url": "https://go.microsoft.com/fwlink/p/?LinkId=2124701",
+    "fileName": "MicrosoftEdgeWebView2RuntimeInstallerX64.exe",
     "silentArgs": "/silent /install"
   },
   "detection": {

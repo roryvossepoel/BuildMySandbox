@@ -3,6 +3,7 @@ import chromeInstaller from 'virtual:bms-chrome-installer';
 import { psQuote, utf8Base64, utf8FileBase64 } from './powershell.js';
 
 export function generateInstallBlock(app: AppManifest): string {
+  if (app.id === 'webview2') return 'Invoke-BmsWebView2Install';
   const fileName = app.install.fileName ?? app.id + '.download';
   const downloadPath = 'C:\\SandboxToolbox\\Downloads\\' + fileName;
   const lines: string[] = [];

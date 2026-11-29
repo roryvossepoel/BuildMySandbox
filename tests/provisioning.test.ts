@@ -5,6 +5,7 @@ import path from 'node:path';
 import type { AppManifest } from '../src/types.js';
 import { generateRunner, generateProvisioningArtifacts } from '../src/generator/runner.js';
 import { resolveAppDependencies } from '../src/generator/dependencies.js';
+import { generateInstallBlock } from '../src/generator/provisioning-install.js';
 
 const app = (id: string): AppManifest =>
   JSON.parse(readFileSync(path.join(process.cwd(), 'apps', id + '.json'), 'utf8'));
@@ -107,4 +108,16 @@ test('first attempts and retries share deadlines, process locks and the bundled 
   assert.ok(embedded);
   assert.equal(Buffer.from(embedded[1], 'base64').toString('utf8').replace(/^\uFEFF/, ''),
     readFileSync(path.join(process.cwd(), 'public/installers/install-google-chrome.ps1'), 'utf8'));
+});
+
+test('WebView2 first attempts and retries share one bundled native installer', () => {
+  const runtime = app('webview2');
+  const artifacts = generateProvisioningArtifacts([runtime]);
+  assert.equal(generateInstallBlock(runtime), 'Invoke-BmsWebView2Install');
+  assert.ok(artifacts.runner.includes('-Action {\nInvoke-BmsWebView2Install\n}'));
+  assert.ok(artifacts.retryScripts.webview2.includes('-Action {\nInvoke-BmsWebView2Install\n}'));
+  assert.match(artifacts.helpers, /function Invoke-BmsWebView2Install/);
+  assert.ok(artifacts.helpers.includes(runtime.install.url), 'Catalog and installer use the same reviewed x64 source');
+  assert.doesNotMatch(artifacts.runner + artifacts.helpers + artifacts.retryScripts.webview2, /LinkId=2124703/);
+  assert.doesNotMatch(generateProvisioningArtifacts([app('firefox')]).helpers, /function Invoke-BmsWebView2Install/);
 });
