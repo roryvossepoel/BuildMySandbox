@@ -53,7 +53,7 @@ These fixes affect only the Sandbox guest. Choose them based on your device's ne
 | `02-toolbox.wsb` | VS Code opens; CMTrace Open starts with WebView2 detected; WebView2 has no launch button; PowerShell 7 opens normally and **as SYSTEM**. In the latter, `whoami` should report the SYSTEM account. |
 | `03-host-downloads-readonly.wsb` | The guest's `Downloads\Host Downloads` folder exposes the host Downloads folder as read-only. Opening a harmless test file works; modifying it in the guest is refused. |
 
-The matching `-dns-recovery.wsb` and `-dns-appcontrol.wsb` files perform the same checks with the selected fixes enabled. All variants include a matching configuration JSON for inspecting or importing their settings.
+The matching `-dns-recovery.wsb` and `-dns-appcontrol.wsb` files perform the same checks with the selected fixes enabled. All nine manual test files enable clipboard sharing for copying commands and logs between the host and Sandbox. All variants include a matching configuration JSON for inspecting or importing their settings.
 
 ### WebView2 in test 02
 
@@ -99,7 +99,7 @@ Failed tool and exact message, if any:
 
 For a failure, attach a screenshot and these files **before closing the Sandbox**:
 
-The supplied test files start with clipboard sharing disabled. If you want to copy logs back to the host, generate the equivalent setup with **Clipboard** enabled before starting that test. A screenshot of the error is also useful on its own.
+The supplied test files have clipboard sharing enabled, so the log files can be copied back to the host before closing the Sandbox. A screenshot of the error is also useful on its own.
 
 - `C:\SandboxToolbox\Logs\BuildMySandbox.log`
 - `C:\SandboxToolbox\Logs\ProvisioningState.log`

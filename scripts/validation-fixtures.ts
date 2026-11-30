@@ -54,6 +54,10 @@ const defaultManualProfiles = [
   profileFor('02-toolbox', ['vscode', 'cmtrace-open', 'powershell7', 'pstools']),
   profileFor('03-host-downloads-readonly', ['7zip'], { mapHostDownloads: true }),
 ];
+// Let manual testers copy commands and logs between the host and Sandbox.
+for (const profile of defaultManualProfiles) {
+  profile.sandbox.clipboard = true;
+}
 const manualProfiles = defaultManualProfiles.flatMap((profile) => [
   profile,
   {
