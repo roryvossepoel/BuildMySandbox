@@ -150,3 +150,20 @@ test('new details and save controls fit ultrawide and narrow layouts', async ({ 
     await page.keyboard.press('Escape');
   }
 });
+
+test('packaging additions appear alphabetically and runtimes stay dependency-only', async ({ page }) => {
+  await page.goto('/');
+  const list = page.locator('.toybox-categories [data-app-add]');
+  const names = await list.locator('.toy-copy strong').allTextContents();
+  expect(names).toEqual([...names].sort((a,b) => a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true })));
+  await expect(page.locator('[data-app-add="vcredist-x64"]')).toHaveCount(0);
+  await expect(page.locator('[data-app-add="webview2"]')).toHaveCount(0);
+  for (const id of ['installedappview','installedpackagesview','lessmsi','dependencies','winmerge','registrychangesview','hashmyfiles']) {
+    await expect(page.locator('[data-app-add="' + id + '"]')).toHaveCount(1);
+  }
+  await page.locator('#tool-search').fill('dependencies');
+  await page.locator('[data-app-add="dependencies"]').click();
+  await expect(page.locator('.dependency-shelf')).toContainText('Microsoft Visual C++ Runtime (x64)');
+  await expect(page.locator('[data-app-remove="dependencies"]')).toHaveCount(1);
+  await expect(page.locator('[data-app-remove="vcredist-x64"]')).toHaveCount(0);
+});

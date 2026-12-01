@@ -10,7 +10,10 @@ import { appCatalog, configurationStore } from './configuration-state.js';
 
 const profileModules = import.meta.glob('../profiles/*.json', { eager: true, import: 'default' }) as Record<string, SandboxProfile>;
 
-const apps = [...appCatalog.values()].sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
+// Render the final alphabetical order directly; dependency-only runtimes belong
+// in the resolved dependency shelf, not among the selectable toys.
+const apps = [...appCatalog.values()].filter(app => !app.ui?.dependencyOnly)
+  .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true }));
 const profiles = Object.values(profileModules).sort((a, b) => a.name.localeCompare(b.name));
 const catalog = appCatalog;
 
@@ -82,16 +85,6 @@ function removeApp(id: string) {
   configurationStore.update((draft) => { draft.apps = draft.apps.filter((item) => item !== id); });
 }
 
-function categoryEmoji(category: string) {
-  const name = category.toLowerCase();
-  if (name.includes('develop')) return '🧩';
-  if (name.includes('trouble')) return '🧰';
-  if (name.includes('pack')) return '📦';
-  if (name.includes('runtime')) return '⚙️';
-  if (name.includes('windows')) return '🪟';
-  return '✨';
-}
-
 function summaryMarkup(selectedApps: AppManifest[]) {
   const dependencyCount = selectedApps.filter((app) => !profile.apps.includes(app.id)).length;
   return `
@@ -149,7 +142,6 @@ function render() {
   const currentToybox = root.querySelector<HTMLElement>('.toybox-categories');
   const toyboxScroll = currentToybox ? { top: currentToybox.scrollTop, left: currentToybox.scrollLeft } : null;
   const { selectedApps, runner, wsb } = artifactSet();
-  const categories = [...new Set(apps.map((app) => app.category))];
   const dependencyApps = selectedApps.filter((app) => !profile.apps.includes(app.id));
 
   root.innerHTML = `
@@ -217,20 +209,14 @@ function render() {
           </div>
           <div class="toybox-search-wrap"><span aria-hidden="true">⌕</span><input id="tool-search" aria-label="Find a tool" placeholder="Find a tool..." autocomplete="off" value="${escapeHtml(searchQuery)}"></div>
           <div class="toybox-categories">
-            ${categories.map((category) => `
-              <div class="toy-category" data-category="${escapeHtml(category)}">
-                <h3>${categoryEmoji(category)} ${category}</h3>
-                <div class="toy-grid">
-                  ${apps.filter((app) => app.category === category).map((app, index) => {
-                    const selected = profile.apps.includes(app.id);
-                    return `<button class="toy-card ${selected ? 'in-sandbox' : ''} toy-color-${(index % 5) + 1}" draggable="true" data-drag-app="${app.id}" data-app-add="${app.id}" data-search="${escapeHtml(`${app.name} ${app.publisher ?? ''} ${app.category}`.toLowerCase())}">
-                      <span class="toy-icon">${appInitials(app.name)}</span>
-                      <span class="toy-copy"><strong>${app.name}</strong><small>${app.publisher ?? app.category}</small></span>
-                      <span class="toy-add">${selected ? '✓' : '+'}</span>
-                    </button>`;
-                  }).join('')}
-                </div>
-              </div>`).join('')}
+            ${apps.map((app, index) => {
+              const selected = profile.apps.includes(app.id);
+              return `<button class="toy-card ${selected ? 'in-sandbox' : ''} toy-color-${(index % 5) + 1}" draggable="true" data-drag-app="${app.id}" data-app-add="${app.id}" data-search="${escapeHtml(`${app.name} ${app.publisher ?? ''} ${app.category}`.toLowerCase())}">
+                <span class="toy-icon">${appInitials(app.name)}</span>
+                <span class="toy-copy"><strong>${app.name}</strong><small>${app.publisher ?? app.category}</small></span>
+                <span class="toy-add">${selected ? '✓' : '+'}</span>
+              </button>`;
+            }).join('')}
           </div>
         </aside>
 
