@@ -1,0 +1,43 @@
+{
+  "$schema": "../schemas/app.schema.json",
+  "id": "hashmyfiles",
+  "name": "HashMyFiles",
+  "description": "Calculate and compare file hashes including SHA-256.",
+  "publisher": "NirSoft",
+  "homepage": "https://www.nirsoft.net/utils/hash_my_files.html",
+  "category": "utilities",
+  "architectures": [
+    "x64",
+    "arm64"
+  ],
+  "packageMetadata": {
+    "versionPolicy": "evergreen",
+    "channel": "stable",
+    "packageArchitecture": "x64",
+    "architectureNote": "x64 executable; Windows on ARM uses x64 emulation. ARM64 functionality requires practical validation.",
+    "sourceNote": "Official unmodified freeware archive; direct download in the Sandbox, not redistributed.",
+    "lastVerifiedDate": "2026-12-02"
+  },
+  "dependencies": [],
+  "install": {
+    "type": "zip",
+    "url": "https://www.nirsoft.net/utils/hashmyfiles-x64.zip",
+    "fileName": "hashmyfiles-x64.zip",
+    "extractTo": "C:\\SandboxToolbox\\Tools\\HashMyFiles"
+  },
+  "detection": {
+    "type": "file",
+    "value": "C:\\SandboxToolbox\\Tools\\HashMyFiles\\HashMyFiles.exe"
+  },
+  "actions": [
+    {
+      "name": "HashMyFiles",
+      "type": "app",
+      "path": "C:\\SandboxToolbox\\Tools\\HashMyFiles\\HashMyFiles.exe",
+      "uiLabel": "Start"
+    }
+  ],
+  "ui": {
+    "recommended": false
+  }
+}

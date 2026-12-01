@@ -117,7 +117,7 @@ test('WebView2 first attempts and retries share one bundled native installer', (
   const runtime = app('webview2');
   const artifacts = generateProvisioningArtifacts([runtime]);
   assert.equal(generateInstallBlock(runtime), 'Invoke-BmsWebView2Install');
-  assert.ok(artifacts.runner.includes('-Action {\nInvoke-BmsWebView2Install\n}'));
+  assert.ok(artifacts.runner.includes("& 'C:\\SandboxToolbox\\Retry\\webview2.ps1'"));
   assert.ok(artifacts.retryScripts.webview2.includes('-Action {\nInvoke-BmsWebView2Install\n}'));
   assert.match(artifacts.helpers, /function Invoke-BmsWebView2Install/);
   assert.ok(artifacts.helpers.includes(runtime.install.url), 'Catalog and installer use the same reviewed x64 source');

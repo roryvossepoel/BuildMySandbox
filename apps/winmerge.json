@@ -1,0 +1,49 @@
+{
+  "$schema": "../schemas/app.schema.json",
+  "id": "winmerge",
+  "name": "WinMerge",
+  "description": "Compare and merge files and folders.",
+  "publisher": "WinMerge",
+  "homepage": "https://winmerge.org/",
+  "category": "utilities",
+  "architectures": [
+    "x64",
+    "arm64"
+  ],
+  "packageMetadata": {
+    "versionPolicy": "pinned",
+    "version": "2.16.60.2",
+    "channel": "stable",
+    "packageArchitecture": "auto",
+    "architectureNote": "Downloads the native x64 or ARM64 archive for this Sandbox.",
+    "sourceNote": "GPL; official upstream archive, extracted without redistributing the binaries.",
+    "lastVerifiedDate": "2026-12-02"
+  },
+  "dependencies": [],
+  "install": {
+    "type": "zip",
+    "url": "https://github.com/WinMerge/winmerge/releases/download/v2.16.60.2/winmerge-2.16.60.2-x64-exe.zip",
+    "fileName": "winmerge-2.16.60.2-x64-exe.zip",
+    "arm64Url": "https://github.com/WinMerge/winmerge/releases/download/v2.16.60.2/winmerge-2.16.60.2-ARM64-exe.zip",
+    "arm64FileName": "winmerge-2.16.60.2-ARM64-exe.zip",
+    "extractTo": "C:\\SandboxToolbox\\Tools\\WinMerge",
+    "postInstall": [
+      "$root = 'C:\\SandboxToolbox\\Tools\\WinMerge'; $target = Join-Path $root 'WinMergeU.exe'; if (-not (Test-Path -LiteralPath $target -PathType Leaf)) { $matches = @(Get-ChildItem -LiteralPath $root -Recurse -File -Filter 'WinMergeU.exe'); if ($matches.Count -ne 1) { throw 'Expected one WinMerge executable in the archive.' }; Get-ChildItem -LiteralPath $matches[0].Directory.FullName -Force | Copy-Item -Destination $root -Recurse -Force }"
+    ]
+  },
+  "detection": {
+    "type": "file",
+    "value": "C:\\SandboxToolbox\\Tools\\WinMerge\\WinMergeU.exe"
+  },
+  "actions": [
+    {
+      "name": "WinMerge",
+      "type": "app",
+      "path": "C:\\SandboxToolbox\\Tools\\WinMerge\\WinMergeU.exe",
+      "uiLabel": "Start"
+    }
+  ],
+  "ui": {
+    "recommended": false
+  }
+}

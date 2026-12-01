@@ -1,0 +1,43 @@
+{
+  "$schema": "../schemas/app.schema.json",
+  "id": "installedappview",
+  "name": "InstalledAppView",
+  "description": "View installed MSIX/AppX apps and their manifests.",
+  "publisher": "NirSoft",
+  "homepage": "https://www.nirsoft.net/utils/installed_app_view.html",
+  "category": "packaging",
+  "architectures": [
+    "x64",
+    "arm64"
+  ],
+  "packageMetadata": {
+    "versionPolicy": "evergreen",
+    "channel": "stable",
+    "packageArchitecture": "x64",
+    "architectureNote": "x64 executable; Windows on ARM uses x64 emulation. ARM64 functionality requires practical validation.",
+    "sourceNote": "Official unmodified freeware archive; direct download in the Sandbox, not redistributed.",
+    "lastVerifiedDate": "2026-12-02"
+  },
+  "dependencies": [],
+  "install": {
+    "type": "zip",
+    "url": "https://www.nirsoft.net/utils/installedappview-x64.zip",
+    "fileName": "installedappview-x64.zip",
+    "extractTo": "C:\\SandboxToolbox\\Tools\\InstalledAppView"
+  },
+  "detection": {
+    "type": "file",
+    "value": "C:\\SandboxToolbox\\Tools\\InstalledAppView\\InstalledAppView.exe"
+  },
+  "actions": [
+    {
+      "name": "InstalledAppView",
+      "type": "app",
+      "path": "C:\\SandboxToolbox\\Tools\\InstalledAppView\\InstalledAppView.exe",
+      "uiLabel": "Start"
+    }
+  ],
+  "ui": {
+    "recommended": false
+  }
+}
