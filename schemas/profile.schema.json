@@ -6,6 +6,7 @@
   "additionalProperties": false,
   "required": ["id", "name", "sandbox", "apps"],
   "properties": {
+    "$schema": { "type": "string" },
     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
     "name": { "type": "string", "minLength": 1 },
     "description": { "type": "string" },
@@ -13,9 +14,9 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "memoryMB": { "type": "integer", "minimum": 1024, "default": 4096 },
+        "memoryMB": { "type": "integer", "minimum": 1024, "default": 8192 },
         "networking": { "type": "boolean", "default": true },
-        "clipboard": { "type": "boolean", "default": true },
+        "clipboard": { "type": "boolean", "default": false },
         "vGpu": { "type": "boolean", "default": false },
         "audioInput": { "type": "boolean", "default": false },
         "videoInput": { "type": "boolean", "default": false },
@@ -33,12 +34,17 @@
         "systemShortcuts": { "type": "boolean", "default": false },
         "edgeManagedFavorites": { "type": "boolean", "default": false },
         "hideEdgeFirstRun": { "type": "boolean", "default": false },
-        "customWallpaper": { "type": "boolean", "default": false }
+        "customWallpaper": { "type": "boolean", "default": false },
+        "mapHostDownloads": { "type": "boolean", "default": false },
+        "hostDownloadsWrite": { "type": "boolean", "default": false },
+        "dnsRecovery": { "type": "boolean", "default": false },
+        "disableSmartAppControl": { "type": "boolean", "default": false }
       }
     },
     "apps": {
       "type": "array",
-      "items": { "type": "string" },
+      "items": { "type": "string", "minLength": 1 },
+      "maxItems": 20,
       "uniqueItems": true
     },
     "mappedFolders": {
@@ -46,7 +52,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["hostFolder", "sandboxFolder", "readOnly"],
+        "required": ["hostFolder", "readOnly"],
         "properties": {
           "hostFolder": { "type": "string" },
           "sandboxFolder": { "type": "string" },

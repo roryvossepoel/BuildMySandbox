@@ -7,6 +7,11 @@
   "homepage": "https://learn.microsoft.com/intune/configmgr/core/support/cmtrace",
   "category": "troubleshooting",
   "architectures": ["x64"],
+  "packageMetadata": {
+    "versionPolicy": "unverified",
+    "packageArchitecture": "unknown",
+    "sourceNote": "Downloaded from the Patch My PC mirror. The current Microsoft release and package architecture have not been verified."
+  },
   "dependencies": [],
   "install": {
     "type": "portable",

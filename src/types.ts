@@ -22,6 +22,15 @@ export interface AppManifest {
   homepage?: string;
   category: string;
   architectures?: Architecture[];
+  packageMetadata?: {
+    versionPolicy: 'pinned' | 'evergreen' | 'unverified';
+    version?: string;
+    channel?: 'stable' | 'lts';
+    packageArchitecture: Architecture | 'auto' | 'mixed' | 'unknown';
+    architectureNote?: string;
+    sourceNote?: string;
+    lastVerifiedDate?: string;
+  };
   dependencies?: string[];
   install: {
     type: InstallType;

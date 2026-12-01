@@ -27,12 +27,15 @@ To run the generated configuration, Windows Sandbox must be available and enable
 | --- | --- | --- |
 | **`.wsb` file** | Windows Sandbox settings with the PowerShell bootstrap embedded | Starting your configured Sandbox directly |
 | **Complete bundle** | The same `.wsb`, plus `runner.ps1`, `configuration.json` and `README.txt` | Reviewing, keeping or customizing the generated files |
+| **Configuration export** | A versioned JSON document with tools, Sandbox settings, shared folders and optional fixes | Importing the same setup later or sharing it with someone else |
 
 The `.wsb` is self-contained as a configuration; application installers are downloaded when provisioning runs. The separate `runner.ps1` in the bundle is a readable copy for inspection and customization.
 
+The Export button and the bundle use the same configuration format. Older configuration exports and bundle profiles remain importable. Changes are also saved in the current browser when storage is available; every new visit starts empty, and **Restore last setup** reapplies the saved setup only when you choose it.
+
 ## A Toolbox that stays useful
 
-The **Build My Sandbox Toolbox** opens while provisioning runs and shows each tool or fix as **Pending**, **Installing**, **Ready** or **Failed**.
+The **Build My Sandbox Toolbox** opens while provisioning runs and shows each tool or fix as **Pending**, **Working**, **Ready** or **Failed**. Active tools show their current phase, elapsed time and downloaded bytes; a percentage appears only when the server supplies a file size.
 
 | Action | Available when |
 | --- | --- |
@@ -40,7 +43,7 @@ The **Build My Sandbox Toolbox** opens while provisioning runs and shows each to
 | **Open a private browser window** | Chrome or Firefox is installed |
 | **PowerShell 7 as SYSTEM** | Both PowerShell 7 and PsExec are included in the build |
 | **Command Prompt or Windows PowerShell 5 as SYSTEM** | PsExec is included in the build |
-| **Retry** | An app installation failed and you want to try it again inside the current Sandbox |
+| **Retry** | An app installation failed and its previous attempt has finished |
 
 Dependencies remain visible, too. For example, CMTrace Open brings in **Microsoft Edge WebView2 Runtime**. The runtime shows its installation status without an unnecessary launch button.
 
@@ -54,7 +57,7 @@ Dependencies remain visible, too. For example, CMTrace Open brings in **Microsof
 | Packaging and utilities | 7-Zip, IconsExtract, Orca MSI Editor, PsExec, Regshot, UninstallView |
 | Dependencies | Microsoft Edge WebView2 Runtime |
 
-The [application manifests](apps/) define downloads, detection, dependencies and launch actions. Some download URLs track the vendor's current release; others pin a specific version.
+The [application manifests](apps/) define downloads, detection, dependencies and launch actions. Tool Details explains whether a download pins a release, follows the vendor's current release or has an unverified version. Package architecture is listed separately from host compatibility.
 
 **Architecture support is per app.** Where separate installers are needed, the installation logic can select the appropriate package for x64 or ARM64. This does not mean every catalog app has a native ARM64 build; check the relevant manifest and vendor support for your device.
 
@@ -72,7 +75,7 @@ Missing something? [Request a tool](https://github.com/roryvossepoel/BuildMySand
 
 Use the [website](https://buildmysandbox.com/) to build a Sandbox, or fork this repository to change the builder itself. You can also [download the source ZIP](https://github.com/roryvossepoel/BuildMySandbox/archive/refs/heads/main.zip).
 
-For development, use **Node.js 22** and npm, matching the repository's CI environment:
+For development, use **Node.js 22.12 or newer** and npm; CI uses Node.js 22:
 
 ```bash
 git clone https://github.com/roryvossepoel/BuildMySandbox.git
@@ -81,14 +84,17 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Before submitting a change, check TypeScript and build the production site:
+Open the local URL printed by Vite. Before submitting a change, check TypeScript, run the schema and generator tests, and build the production site:
 
 ```bash
 npm run check
+npm test
 npm run build
 ```
 
-`npm run preview` serves the production build locally. The CI workflow also checks catalog consistency, JSON syntax and internal site links.
+`npm run preview` serves the production build locally. For browser regression tests, run `npx playwright install chromium` once, followed by `npm run test:browser`. CI also checks catalog consistency, internal links and generated scripts with **Windows PowerShell 5.1**.
+
+The [reliability branch test guide](docs/branch-testing.md) covers practical ARM64/x64 validation. `npm run test:generate` creates self-contained Sandbox test files in `validation-output/manual`.
 
 ### Repository map
 

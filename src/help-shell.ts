@@ -1,134 +1,55 @@
-export {};
-
-type ExportedSandboxConfig = {
-  version: 1;
-  exportedAt: string;
-  apps: string[];
-  sandbox: {
-    memoryMB: number;
-    networking: boolean;
-    clipboard: boolean;
-    vGpu?: boolean;
-    audioInput?: boolean;
-    videoInput?: boolean;
-    printerRedirection?: boolean;
-    protectedClient?: boolean;
-  };
-};
-
-const waitForRender = () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-
-function selectedAppIds() {
-  return [...document.querySelectorAll<HTMLButtonElement>('[data-app-remove]')]
-    .map((button) => button.dataset.appRemove)
-    .filter((id): id is string => Boolean(id));
-}
-
-function currentSetting(key: string, fallback: boolean) {
-  const input = document.querySelector<HTMLInputElement>(`[data-setting="${key}"]`);
-  return input ? input.checked : fallback;
-}
-
-function collectConfiguration(): ExportedSandboxConfig {
-  const memory = Number(document.querySelector<HTMLSelectElement>('#memory')?.value ?? 8192);
-  return {
-    version: 1,
-    exportedAt: new Date().toISOString(),
-    apps: selectedAppIds(),
-    sandbox: {
-      memoryMB: memory,
-      networking: currentSetting('networking', true),
-      clipboard: currentSetting('clipboard', true),
-      vGpu: currentSetting('vGpu', false),
-      audioInput: currentSetting('audioInput', false),
-      videoInput: currentSetting('videoInput', false),
-      printerRedirection: currentSetting('printerRedirection', false),
-      protectedClient: currentSetting('protectedClient', false),
-    },
-  };
-}
+import { MAX_CONFIGURATION_BYTES, serializeConfiguration } from './configuration.js';
+import { configurationStore } from './configuration-state.js';
 
 function exportConfiguration() {
-  const configuration = collectConfiguration();
-  const blob = new Blob([JSON.stringify(configuration, null, 2)], { type: 'application/json' });
+  const blob = new Blob([serializeConfiguration(configurationStore.getProfile())], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = 'windows-sandbox-builder-config.json';
+  anchor.download = 'build-my-sandbox-configuration.json';
   anchor.click();
   URL.revokeObjectURL(url);
-  showConfigNotice('Configuration exported.');
+  showConfigNotice('Configuration exported, including host sharing and optional fixes.');
 }
 
 function showConfigNotice(message: string, kind: 'success' | 'warning' = 'success') {
   document.querySelector('.wsb-config-notice')?.remove();
   const notice = document.createElement('div');
   notice.className = `wsb-config-notice ${kind}`;
+  notice.setAttribute('role', kind === 'warning' ? 'alert' : 'status');
+  notice.setAttribute('aria-live', kind === 'warning' ? 'assertive' : 'polite');
   notice.textContent = message;
   document.body.appendChild(notice);
-  window.setTimeout(() => notice.remove(), 4200);
+  window.setTimeout(() => notice.remove(), kind === 'warning' ? 9000 : 5000);
 }
 
-async function setCheckbox(key: string, value: boolean) {
-  const input = document.querySelector<HTMLInputElement>(`[data-setting="${key}"]`);
-  if (!input || input.checked === value) return;
-  input.checked = value;
-  input.dispatchEvent(new Event('change', { bubbles: true }));
-  await waitForRender();
+function reportLoadedSetup(action: string, warnings: string[]) {
+  const profile = configurationStore.getProfile();
+  const hasSensitiveOptions = profile.features?.mapHostDownloads || profile.features?.dnsRecovery || profile.features?.disableSmartAppControl || profile.mappedFolders?.length;
+  const review = hasSensitiveOptions ? ' Review the restored host sharing and optional fixes before launch.' : '';
+  showConfigNotice(`${action}.${warnings.length ? ` ${warnings.join(' ')}` : ''}${review}`, warnings.length ? 'warning' : 'success');
 }
 
 async function importConfiguration(file: File) {
-  let parsed: unknown;
-  try { parsed = JSON.parse(await file.text()); }
-  catch { showConfigNotice('That file is not valid JSON.', 'warning'); return; }
-
-  if (!parsed || typeof parsed !== 'object') {
-    showConfigNotice('That file is not a Windows Sandbox Builder configuration.', 'warning');
-    return;
+  try {
+    if (file.size > MAX_CONFIGURATION_BYTES) throw new Error('Configuration files must be smaller than 1 MB.');
+    const warnings = configurationStore.import(await file.text());
+    document.querySelector('#builder-zone')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    reportLoadedSetup('Configuration imported', warnings);
+    requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('[data-card-import]')?.focus({ preventScroll: true }));
+  } catch (error) {
+    showConfigNotice(error instanceof Error ? error.message : 'The configuration could not be imported.', 'warning');
   }
+}
 
-  const candidate = parsed as Partial<ExportedSandboxConfig>;
-  if (candidate.version !== 1 || !Array.isArray(candidate.apps) || !candidate.sandbox || typeof candidate.sandbox !== 'object') {
-    showConfigNotice('Unsupported configuration format.', 'warning');
-    return;
+function restorePreviousSetup() {
+  try {
+    const warnings = configurationStore.restorePrevious();
+    reportLoadedSetup('Previous setup restored', warnings);
+    requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('[data-card-export]')?.focus({ preventScroll: true }));
+  } catch (error) {
+    showConfigNotice(error instanceof Error ? error.message : 'The previous setup could not be restored.', 'warning');
   }
-
-  const desiredApps = [...new Set(candidate.apps.filter((id): id is string => typeof id === 'string'))];
-
-  for (const id of selectedAppIds()) {
-    if (desiredApps.includes(id)) continue;
-    document.querySelector<HTMLButtonElement>(`[data-app-remove="${CSS.escape(id)}"]`)?.click();
-    await waitForRender();
-  }
-
-  const unknown: string[] = [];
-  for (const id of desiredApps) {
-    if (selectedAppIds().includes(id)) continue;
-    const addButton = document.querySelector<HTMLButtonElement>(`[data-app-add="${CSS.escape(id)}"]`);
-    if (!addButton) { unknown.push(id); continue; }
-    addButton.click();
-    await waitForRender();
-  }
-
-  const memory = Number(candidate.sandbox.memoryMB);
-  const memorySelect = document.querySelector<HTMLSelectElement>('#memory');
-  if (memorySelect && Number.isFinite(memory) && [...memorySelect.options].some((option) => Number(option.value) === memory)) {
-    memorySelect.value = String(memory);
-    memorySelect.dispatchEvent(new Event('change', { bubbles: true }));
-    await waitForRender();
-  }
-
-  await setCheckbox('networking', candidate.sandbox.networking !== false);
-  await setCheckbox('clipboard', candidate.sandbox.clipboard !== false);
-
-  const advancedValues = ['vGpu', 'audioInput', 'videoInput', 'printerRedirection', 'protectedClient'] as const;
-  for (const key of advancedValues) {
-    const value = candidate.sandbox[key];
-    if (typeof value === 'boolean') await setCheckbox(key, value);
-  }
-
-  document.querySelector('#builder-zone')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  showConfigNotice(unknown.length ? `Configuration imported. ${unknown.length} unknown tool(s) were skipped.` : 'Configuration imported successfully.', unknown.length ? 'warning' : 'success');
 }
 
 function ensureImportInput() {
@@ -180,6 +101,12 @@ function ensureConfigActions() {
         <span class="wsb-config-action-copy"><strong>Export</strong><small>Save setup</small></span>
       </button>
     </div>
+    <p class="wsb-local-save-note">${configurationStore.canSaveLocally() ? 'Changes are saved in this browser. A new visit starts empty; restore your last setup when you want it.' : 'Browser storage is unavailable. Use Export to keep your setup.'}</p>
+    ${configurationStore.hasPreviousSetup() ? `<div class="wsb-restore-setup">
+      <strong>A previous setup is available.</strong>
+      <span>Restoring also reapplies its host sharing and optional fixes.</span>
+      <button type="button" data-card-restore>Restore last setup</button>
+    </div>` : ''}
   `;
 
   const bundleNote = buildCard.querySelector('.bundle-note');
@@ -188,6 +115,7 @@ function ensureConfigActions() {
 
   wrapper.querySelector<HTMLButtonElement>('[data-card-import]')?.addEventListener('click', () => ensureImportInput().click());
   wrapper.querySelector<HTMLButtonElement>('[data-card-export]')?.addEventListener('click', exportConfiguration);
+  wrapper.querySelector<HTMLButtonElement>('[data-card-restore]')?.addEventListener('click', restorePreviousSetup);
 }
 
 function ensureToolRequestLink() {

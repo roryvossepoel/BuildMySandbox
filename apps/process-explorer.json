@@ -7,6 +7,12 @@
   "homepage": "https://learn.microsoft.com/sysinternals/downloads/process-explorer",
   "category": "troubleshooting",
   "architectures": ["x64", "arm64"],
+  "packageMetadata": {
+    "versionPolicy": "evergreen",
+    "channel": "stable",
+    "packageArchitecture": "mixed",
+    "architectureNote": "The archive includes multiple builds. The Toolbox uses procexp64.exe (x64)."
+  },
   "dependencies": [],
   "install": {
     "type": "zip",

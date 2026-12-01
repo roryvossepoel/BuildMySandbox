@@ -1,0 +1,108 @@
+# Reliability branch: practical test guide
+
+This checklist is for `improvements/sandbox-reliability`. The public website continues to use `main` until the branch is reviewed and merged. Test a freshly generated Sandbox; previously downloaded `.wsb` files keep their embedded runner.
+
+## Open the branch version of the builder
+
+With Git and Node.js 22.12 or newer installed, use a separate checkout:
+
+```powershell
+git clone --branch improvements/sandbox-reliability https://github.com/roryvossepoel/BuildMySandbox.git BuildMySandbox-test
+cd BuildMySandbox-test
+npm ci
+npm run dev -- --host 127.0.0.1
+```
+
+Open the local address printed by Vite. Keep that terminal open while testing. The local builder generates self-contained `.wsb` files, including the Chrome installation script used by this branch.
+
+## 1. Configuration round trip
+
+Do this once in a desktop browser; it does not require a running Sandbox.
+
+1. Start empty and add **Google Chrome, Visual Studio Code, CMTrace Open, PowerShell 7 and PsTools**. WebView2 should appear as an automatic dependency.
+2. Change memory to **6 GB**. Enable **Clipboard**, **Audio input**, **Host Downloads (read-only)** and **DNS recovery**. Leave write access and the App Control workaround disabled.
+3. Export the configuration and download the full bundle.
+4. Reload the builder. It should start empty with optional sharing and fixes disabled. Choose **Restore last setup** explicitly, and check that your setup returns.
+5. Reload again, import the exported configuration and compare all settings. Repeat with `configuration.json` extracted from the bundle. Both imports should produce the same setup.
+6. Inspect the WSB preview. It should contain `MemoryInMB` of `6144`, explicit `Enable`/`Disable` values for the capability toggles, and a read-only mapping to `C:\Users\WDAGUtilityAccount\Downloads\Host Downloads`.
+7. If you have an older exported configuration or a bundle containing a raw profile, import that too. Unsupported or malformed content should explain the problem and preserve your current setup.
+
+## 2. Search, scrolling and keyboard navigation
+
+1. Search for `code`, add VS Code, change a setting and remove it again. The search text should remain `code`.
+2. Clear the search and scroll down the Toy Box. Add or remove a lower tool. The list should keep its position without flashing to the top.
+3. Open a tool's information dialog using the keyboard. Tab and Shift+Tab should stay inside it. Escape should close it and return focus to the information button without moving the list.
+4. Compare PowerShell 7, Chrome and Orca details. The pinned LTS version, installer-selected architecture and unverified release information should be clearly distinguishable.
+5. Check the layout at your normal desktop width and on an ultrawide display. Controls and dialogs should stay usable without horizontal page scrolling.
+
+## 3. Fresh Sandbox tests on ARM64 and x64
+
+Repeat the following on each available architecture. Close Windows Sandbox completely between files.
+
+You can generate your own files from the local builder, or run `npm run test:generate` and use the `.wsb` files in `validation-output/manual`. The same files are attached as the **sandbox-manual-tests** artifact of a successful GitHub **Validate** workflow run. Each of the three tests has a standard version, a DNS-recovery version and a version with both DNS recovery and the App Control performance fix.
+
+**If your device needs the DNS workaround, use the files ending in `-dns-recovery.wsb`.** Start with `01-browsers-dns-recovery.wsb`, then use `02-toolbox-dns-recovery.wsb` and `03-host-downloads-readonly-dns-recovery.wsb`. These files apply the existing `8.8.8.8` DNS workaround inside the Sandbox before downloading apps. The Toolbox should first show **DNS recovery**, then the selected tools. The browser test has three steps in total: DNS recovery, Chrome and Firefox.
+
+**If your device also needs the App Control performance fix, use `01-browsers-dns-appcontrol.wsb` first.** This enables both workarounds before app installation: DNS recovery, then the existing fix that disables Smart App Control inside the Sandbox. Expect **four steps**: DNS recovery, App Control performance fix, Chrome and Firefox. Continue with `02-toolbox-dns-appcontrol.wsb` and `03-host-downloads-readonly-dns-appcontrol.wsb` for the other tests.
+
+These fixes affect only the Sandbox guest. Choose them based on your device's needs; both variants work on ARM64 and x64, and ARM64 alone does not enable either fix automatically. Standard test files keep both fixes disabled. A failed download reporting that a remote name could not be resolved is a DNS failure before installation starts.
+
+| File | What to check |
+| --- | --- |
+| `01-browsers.wsb` | Chrome and Firefox download and install; both launch from the Toolbox with their expected actions. Chrome uses the host's native package. First-run onboarding remains suppressed. |
+| `02-toolbox.wsb` | VS Code opens; CMTrace Open starts with WebView2 detected; WebView2 has no launch button; PowerShell 7 opens normally and **as SYSTEM**. In the latter, `whoami` should report the SYSTEM account. |
+| `03-host-downloads-readonly.wsb` | The guest's `Downloads\Host Downloads` folder exposes the host Downloads folder as read-only. Opening a harmless test file works; modifying it in the guest is refused. |
+
+The matching `-dns-recovery.wsb` and `-dns-appcontrol.wsb` files perform the same checks with the selected fixes enabled. All nine manual test files enable clipboard sharing for copying commands and logs between the host and Sandbox. All variants include a matching configuration JSON for inspecting or importing their settings.
+
+### WebView2 in test 02
+
+WebView2 checks the actual Evergreen Runtime files before downloading; a registered version alone is not enough. When installation is needed, it uses Microsoft's full native ARM64 or x64 Evergreen Standalone Installer through the Toolbox's download and installer monitoring. The runtime files are checked again before the step becomes Ready. The first attempt and Retry follow the same path.
+
+Windows Sandbox can contain WebView2 files that apps fail to discover automatically, as reported in [Microsoft's WebView2 issue 5697](https://github.com/MicrosoftEdge/WebView2Feedback/issues/5697). The Toolbox selects a complete runtime folder again whenever **Start** launches CMTrace Open, then passes that folder only to the new app process through `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER`. This does not change the machine, user or Toolbox environment. A successful test requires the CMTrace Open window to render; a Ready label alone is not an end-to-end launch test.
+
+On ARM64, the downloaded package is `MicrosoftEdgeWebView2RuntimeInstallerARM64.exe`; on x64 it is `MicrosoftEdgeWebView2RuntimeInstallerX64.exe`. The complete installer is substantially larger than the earlier bootstrapper, so expect a visible package download. WebView2 remains a dependency without a launch button. After it becomes Ready, start **CMTrace Open** and confirm that its window renders.
+
+The earlier `-2147219198` (`0x80040902`) installer failure is not treated as success. The standalone route avoids the bootstrapper's secondary download, but its effect on that specific failure still needs an actual Sandbox test. If WebView2 fails again, save the Toolbox log and Microsoft's installer logs before closing the Sandbox:
+
+- `C:\Windows\Temp\msedge_installer.log`
+- `C:\ProgramData\Microsoft\EdgeUpdate\Log\MicrosoftEdgeUpdate.log`
+- If those are absent, look for the same filenames under `%LOCALAPPDATA%\Temp`.
+
+These are Microsoft's documented [installation and update log locations](https://learn.microsoft.com/en-us/troubleshoot/microsoft-edge/manageability/update-install-rollback-failures). The [WebView2 distribution guide](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution) describes runtime detection and silent standalone installation.
+
+### Toolbox checks
+
+During provisioning, check that the Toolbox opens promptly, shows the actual current phase and useful elapsed/download information, and ends in either Ready or a visible error. A failed tool must not silently prevent unrelated tools from being attempted.
+
+Check the Build My Sandbox logo on the desktop shortcut, in the Toolbox title bar and header, and on the taskbar. Installation PowerShell windows should stay hidden; progress remains in the Toolbox.
+
+When the app list needs a vertical scrollbar, check that a small gap separates the cards' right edge from the scrollbar. Without a scrollbar, the cards should keep their full available width. Resizing or updating a row should preserve the list's scroll position.
+
+If an app fails naturally, save the error first. After correcting the cause, use **Retry** and check that it returns to Ready without a second concurrent attempt. You do not need to deliberately break your host's networking to test this branch.
+
+## What to send back
+
+For each architecture, a short result is enough:
+
+```text
+Branch/commit:
+Windows version/build:
+Host: ARM64 / x64
+Configuration export/import/restore: pass / fail
+Search/scroll/keyboard: pass / fail
+Browsers: pass / fail
+Toolbox + SYSTEM: pass / fail
+Read-only Host Downloads: pass / fail
+Failed tool and exact message, if any:
+```
+
+For a failure, attach a screenshot and these files **before closing the Sandbox**:
+
+The supplied test files have clipboard sharing enabled, so the log files can be copied back to the host before closing the Sandbox. A screenshot of the error is also useful on its own.
+
+- `C:\SandboxToolbox\Logs\BuildMySandbox.log`
+- `C:\SandboxToolbox\Logs\ProvisioningState.log`
+- The configuration JSON or `.wsb` used for that test.
+
+The automated checks validate the site, configuration data, generated PowerShell syntax and selected regressions. They do not replace real installation and launch tests in Windows Sandbox on ARM64 and x64.

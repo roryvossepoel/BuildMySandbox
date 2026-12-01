@@ -7,6 +7,11 @@
   "homepage": "https://code.visualstudio.com/",
   "category": "development",
   "architectures": ["x64"],
+  "packageMetadata": {
+    "versionPolicy": "evergreen",
+    "channel": "stable",
+    "packageArchitecture": "x64"
+  },
   "dependencies": [],
   "install": {
     "type": "zip",

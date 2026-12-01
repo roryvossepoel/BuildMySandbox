@@ -141,6 +141,47 @@ button[data-card-export] .wsb-config-action-icon::before {
   transform: translateY(0);
 }
 
+.wsb-local-save-note {
+  margin: 12px 0 0;
+  color: #748095;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.wsb-restore-setup {
+  display: grid;
+  gap: 7px;
+  margin-top: 12px;
+  padding: 13px;
+  border: 1px solid #ded6f3;
+  border-radius: 12px;
+  background: #f8f6ff;
+  color: #46536a;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.wsb-restore-setup button {
+  min-height: 38px;
+  margin-top: 3px;
+  border: 1px solid #c9c0f1;
+  border-radius: 9px;
+  background: #fff;
+  color: #6558af;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.wsb-restore-setup button:focus-visible {
+  outline: 3px solid #8b7cf6;
+  outline-offset: 2px;
+}
+
+.bms-tool-card-shell[hidden], .toy-card[hidden] {
+  display: none !important;
+}
+
 /* Small contribution path directly under the Toy Box search field. */
 .wsb-tool-request {
   display: flex;

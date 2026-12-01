@@ -4,12 +4,23 @@ import type { AppManifest } from './types.js';
 
 const MAX_TOOLS = 20;
 const LARGE_BUILD_THRESHOLD = 15;
-const repositoryBase = 'https://github.com/roryvossepoel/build-my-sandbox/blob/main/';
+const repositoryBase = 'https://github.com/roryvossepoel/BuildMySandbox/blob/main/';
 
 const appModules = import.meta.glob('../apps/*.json', { eager: true, import: 'default' }) as Record<string, AppManifest>;
 const apps = Object.values(appModules);
 const catalog = new Map(apps.map((app) => [app.id, app]));
 const manifestPaths = new Map<string, string>();
+
+interface ToolDetailsSession {
+  id: string;
+  backdrop: HTMLDivElement;
+  dialog: HTMLElement;
+  trigger: HTMLElement | null;
+  background: Map<HTMLElement, boolean>;
+  observer: MutationObserver;
+}
+
+let activeToolDetails: ToolDetailsSession | null = null;
 
 for (const [modulePath, app] of Object.entries(appModules)) {
   manifestPaths.set(app.id, modulePath.replace(/^\.\.\//, ''));
@@ -32,6 +43,36 @@ function initials(name: string) {
 function downloadHost(url: string) {
   try { return new URL(url).hostname.replace(/^www\./, ''); }
   catch { return 'Generated locally'; }
+}
+
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[character]!);
+}
+
+function packageDetails(app: AppManifest) {
+  const metadata = app.packageMetadata;
+  const version = metadata?.versionPolicy === 'pinned' && metadata.version
+    ? `Pinned · ${metadata.version}`
+    : metadata?.versionPolicy === 'evergreen'
+      ? 'Current release at download time'
+      : 'Release version not verified';
+  const architectures = {
+    x64: 'x64 package', arm64: 'ARM64 package', x86: 'x86 package',
+    auto: 'Selected by installer', mixed: 'Multiple builds in download', unknown: 'Not verified',
+  };
+  const architecture = architectures[metadata?.packageArchitecture ?? 'unknown'];
+  const channel = metadata?.channel === 'lts' ? 'LTS' : metadata?.channel === 'stable' ? 'Stable' : null;
+  const reviewed = metadata?.lastVerifiedDate;
+  return `
+    <div><span>Download version</span><strong>${escapeHtml(version)}</strong></div>
+    <div><span>Package architecture</span><strong>${escapeHtml(architecture)}</strong></div>
+    ${channel ? `<div><span>Release channel</span><strong>${channel}</strong></div>` : ''}
+    ${reviewed ? `<div><span>Source reviewed</span><strong><time datetime="${escapeHtml(reviewed)}">${escapeHtml(reviewed)}</time></strong></div>` : ''}
+    ${metadata?.architectureNote ? `<div class="wide bms-tool-meta-note"><span>Toolbox architecture</span><p>${escapeHtml(metadata.architectureNote)}</p></div>` : ''}
+    ${metadata?.sourceNote ? `<div class="wide bms-tool-meta-note"><span>Download source</span><p>${escapeHtml(metadata.sourceNote)}</p></div>` : ''}
+  `;
 }
 
 function dependencyNames(app: AppManifest) {
@@ -101,52 +142,83 @@ function updateLimitState() {
   ensureLimitStatus();
 }
 
-function closeToolDetails() {
-  document.querySelector('.bms-tool-modal-backdrop')?.remove();
+function modalFocusTargets(dialog: HTMLElement) {
+  return [...dialog.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, [tabindex]')]
+    .filter((element) => element.tabIndex >= 0 && !element.matches(':disabled, [hidden]') && !element.closest('[inert]') && element.getClientRects().length > 0);
 }
 
-function showToolDetails(id: string) {
+function closeToolDetails(restoreFocus = true) {
+  const session = activeToolDetails;
+  if (!session) return;
+  activeToolDetails = null;
+  session.observer.disconnect();
+  session.backdrop.remove();
+  for (const [element, wasInert] of session.background) element.inert = wasInert;
+  if (!restoreFocus) return;
+
+  // main.ts may have replaced the original button while the dialog was open.
+  const trigger = session.trigger?.isConnected
+    ? session.trigger
+    : document.querySelector<HTMLElement>(`[data-tool-details-for="${CSS.escape(session.id)}"]`);
+  const fallback = document.querySelector<HTMLElement>('.toybox-search-wrap input');
+  const target = trigger?.getClientRects().length ? trigger : fallback;
+  target?.focus({ preventScroll: true });
+}
+
+function showToolDetails(id: string, trigger: HTMLElement) {
   const app = catalog.get(id);
   if (!app) return;
-  closeToolDetails();
+  closeToolDetails(false);
 
   const path = manifestPaths.get(id);
-  const architectures = app.architectures?.length ? app.architectures.join(' · ') : 'Not specified';
   const method = app.install.type.toUpperCase();
   const sourceHost = downloadHost(app.install.url);
 
   const backdrop = document.createElement('div');
   backdrop.className = 'bms-tool-modal-backdrop';
   backdrop.innerHTML = `
-    <section class="bms-tool-modal" role="dialog" aria-modal="true" aria-labelledby="bms-tool-modal-title">
+    <section class="bms-tool-modal" role="dialog" aria-modal="true" aria-labelledby="bms-tool-modal-title" tabindex="-1">
       <button type="button" class="bms-tool-modal-close" aria-label="Close tool details">×</button>
       <div class="bms-tool-modal-header">
-        <span class="bms-tool-modal-icon">${initials(app.name)}</span>
+        <span class="bms-tool-modal-icon">${escapeHtml(initials(app.name))}</span>
         <div>
           <span class="bms-tool-modal-kicker">TOOL DETAILS</span>
-          <h2 id="bms-tool-modal-title">${app.name}</h2>
-          <p>${app.publisher ?? 'Publisher not specified'}</p>
+          <h2 id="bms-tool-modal-title">${escapeHtml(app.name)}</h2>
+          <p>${escapeHtml(app.publisher ?? 'Publisher not specified')}</p>
         </div>
       </div>
-      ${app.description ? `<p class="bms-tool-modal-description">${app.description}</p>` : ''}
+      ${app.description ? `<p class="bms-tool-modal-description">${escapeHtml(app.description)}</p>` : ''}
       <div class="bms-tool-meta-grid">
-        <div><span>Publisher</span><strong>${app.publisher ?? 'Not specified'}</strong></div>
+        <div><span>Publisher</span><strong>${escapeHtml(app.publisher ?? 'Not specified')}</strong></div>
         <div><span>Install method</span><strong>${method}</strong></div>
-        <div><span>Architecture</span><strong>${architectures}</strong></div>
-        <div><span>Dependencies</span><strong>${dependencyNames(app)}</strong></div>
-        <div class="wide"><span>Download host</span><strong>${sourceHost}</strong></div>
+        ${packageDetails(app)}
+        <div class="wide"><span>Dependencies</span><strong>${escapeHtml(dependencyNames(app))}</strong></div>
+        <div class="wide"><span>Download host</span><strong>${escapeHtml(sourceHost)}</strong></div>
       </div>
       <div class="bms-tool-modal-actions">
-        ${app.homepage ? `<a href="${app.homepage}" target="_blank" rel="noreferrer">Official page ↗</a>` : ''}
+        ${app.homepage ? `<a href="${escapeHtml(app.homepage)}" target="_blank" rel="noreferrer">Official page ↗</a>` : ''}
         ${path ? `<a href="${repositoryBase}${path}" target="_blank" rel="noreferrer">View manifest ↗</a>` : ''}
       </div>
-      <p class="bms-tool-modal-note">Build My Sandbox uses the manifest above to generate the download and installation step. Review the generated PowerShell before launch if you want to inspect the exact command.</p>
+      <p class="bms-tool-modal-note">These details describe the configured download, not a live installed version. Package architecture does not guarantee native support on every host. Check the official page for device requirements.</p>
     </section>
   `;
 
   document.body.appendChild(backdrop);
-  backdrop.querySelector<HTMLButtonElement>('.bms-tool-modal-close')?.focus();
-  backdrop.querySelector<HTMLButtonElement>('.bms-tool-modal-close')?.addEventListener('click', closeToolDetails);
+  const dialog = backdrop.querySelector<HTMLElement>('.bms-tool-modal')!;
+  const background = new Map<HTMLElement, boolean>();
+  const makeBackgroundInert = () => {
+    for (const child of document.body.children) {
+      if (!(child instanceof HTMLElement) || child === backdrop || background.has(child)) continue;
+      background.set(child, child.inert);
+      child.inert = true;
+    }
+  };
+  const observer = new MutationObserver(makeBackgroundInert);
+  activeToolDetails = { id, backdrop, dialog, trigger, background, observer };
+  backdrop.querySelector<HTMLButtonElement>('.bms-tool-modal-close')?.focus({ preventScroll: true });
+  makeBackgroundInert();
+  observer.observe(document.body, { childList: true });
+  backdrop.querySelector<HTMLButtonElement>('.bms-tool-modal-close')?.addEventListener('click', () => closeToolDetails());
   backdrop.addEventListener('click', (event) => {
     if (event.target === backdrop) closeToolDetails();
   });
@@ -166,13 +238,14 @@ function ensureToolDetailsButtons() {
     const info = document.createElement('button');
     info.type = 'button';
     info.className = 'bms-tool-info';
+    info.dataset.toolDetailsFor = id;
     info.setAttribute('aria-label', `Show details for ${catalog.get(id)?.name ?? id}`);
-    info.setAttribute('title', 'Publisher, source, install method and dependencies');
+    info.setAttribute('title', 'Version policy, package architecture, source and dependencies');
     info.innerHTML = '<span aria-hidden="true">i</span>';
     info.addEventListener('click', (event) => {
       event.preventDefault();
       event.stopPropagation();
-      showToolDetails(id);
+      showToolDetails(id, info);
     });
     shell.appendChild(info);
   });
@@ -227,7 +300,38 @@ document.addEventListener('drop', (event) => {
 }, true);
 
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') closeToolDetails();
+  const session = activeToolDetails;
+  if (!session) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    event.stopPropagation();
+    closeToolDetails();
+    return;
+  }
+  if (event.key !== 'Tab') return;
+  const targets = modalFocusTargets(session.dialog);
+  const first = targets[0];
+  const last = targets[targets.length - 1];
+  const current = document.activeElement;
+  if (!first || !last) {
+    event.preventDefault();
+    session.dialog.focus({ preventScroll: true });
+  } else if (!session.dialog.contains(current) || current === session.dialog) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  } else if (event.shiftKey && current === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && current === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}, true);
+
+document.addEventListener('focusin', (event) => {
+  const session = activeToolDetails;
+  if (!session || session.dialog.contains(event.target as Node | null)) return;
+  (modalFocusTargets(session.dialog)[0] ?? session.dialog).focus();
 });
 
 enhanceToolCatalog();

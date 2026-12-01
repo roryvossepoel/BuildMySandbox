@@ -7,6 +7,12 @@
   "homepage": "https://chromeenterprise.google/download/",
   "category": "development",
   "architectures": ["x64", "arm64"],
+  "packageMetadata": {
+    "versionPolicy": "evergreen",
+    "channel": "stable",
+    "packageArchitecture": "auto",
+    "architectureNote": "The installer selects the x64 or ARM64 package for the host."
+  },
   "dependencies": [],
   "install": {
     "type": "script",

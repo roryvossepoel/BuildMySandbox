@@ -29,6 +29,9 @@ jobs:
       - name: TypeScript check
         run: npm run check
 
+      - name: Schema and generator regression tests
+        run: npm test
+
       - name: Production build
         run: npm run build
 
@@ -49,3 +52,52 @@ jobs:
                   json.loads(path.read_text(encoding='utf-8'))
                   print(f'OK {path}')
           PY
+
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Test configuration round trips and keyboard navigation
+        run: npm run test:browser
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-failure-traces
+          path: test-results/
+          retention-days: 7
+
+  powershell:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Generate actual runner, UI, retry and WSB scripts
+        run: npm run test:generate
+      - name: Parse generated scripts with Windows PowerShell 5.1
+        shell: powershell
+        run: .\scripts\check-powershell.ps1
+      - name: Execute both WSB transports with Windows PowerShell 5.1
+        shell: powershell
+        run: .\tests\wsb-transport-runtime.ps1
+      - name: Exercise download and installer timeouts
+        shell: powershell
+        run: .\tests\provisioning-runtime.ps1
+      - name: Exercise WebView2 detection and native installer selection
+        shell: powershell
+        run: .\tests\webview2-runtime.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sandbox-manual-tests
+          path: validation-output/manual/
+          retention-days: 14

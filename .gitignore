@@ -5,3 +5,6 @@ dist/
 *.log
 .DS_Store
 .vscode/
+validation-output/
+test-results/
+playwright-report/

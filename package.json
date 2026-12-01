@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "tsc -p tsconfig.json && vite build",
     "check": "tsc -p tsconfig.json --noEmit",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node scripts/validate-schemas.mjs && node scripts/test.mjs",
+    "test:browser": "playwright test",
+    "test:generate": "node scripts/generate-validation.mjs"
   },
   "dependencies": {
     "jszip": "^3.10.1",
@@ -15,8 +18,12 @@
     "prismjs": "^1.30.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@types/pako": "^2.0.3",
     "@types/prismjs": "^1.26.5",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "esbuild": "^0.28.2",
     "typescript": "^5.9.2",
     "vite": "^7.1.2"
   }

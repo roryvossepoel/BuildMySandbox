@@ -7,6 +7,13 @@
   "homepage": "https://www.7-zip.org/",
   "category": "utilities",
   "architectures": ["x64"],
+  "packageMetadata": {
+    "versionPolicy": "pinned",
+    "version": "26.06",
+    "channel": "stable",
+    "packageArchitecture": "x64",
+    "lastVerifiedDate": "2026-11-29"
+  },
   "dependencies": [],
   "install": {
     "type": "exe",
