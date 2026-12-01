@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Build My Sandbox is a small open-source project that evolves quickly. Security fixes are applied to the current `main` branch and, after the first stable release, to the latest published release where practical.
+Build My Sandbox is a small open-source project that evolves quickly. Security fixes are applied to the current `main` branch and published through updates to the hosted builder at https://buildmysandbox.com/.
 
 Older generated bundles are not serviced independently. If a security fix affects generated output, create a fresh Sandbox configuration with the updated builder.
 
