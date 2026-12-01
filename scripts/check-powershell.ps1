@@ -7,12 +7,24 @@ function Test-PowerShellSource {
     param([string]$Source, [string]$Name)
     $tokens = $null
     $errors = $null
-    [void][System.Management.Automation.Language.Parser]::ParseInput($Source, [ref]$tokens, [ref]$errors)
+    $ast = [System.Management.Automation.Language.Parser]::ParseInput($Source, [ref]$tokens, [ref]$errors)
     foreach ($parseError in $errors) {
         Write-Host ("{0}:{1}:{2} {3}" -f $Name, $parseError.Extent.StartLineNumber, $parseError.Extent.StartColumnNumber, $parseError.Message)
         $script:failures++
     }
     $script:checked++
+    if ($errors.Count -eq 0) {
+        $calls = $ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.CommandAst] -and $node.GetCommandName() -eq 'Invoke-BmsCommand' }, $true)
+        foreach ($call in $calls) {
+            for ($i = 1; $i -lt ($call.CommandElements.Count - 1); $i++) {
+                $parameter = $call.CommandElements[$i]
+                $argument = $call.CommandElements[$i + 1]
+                if ($parameter -is [System.Management.Automation.Language.CommandParameterAst] -and $parameter.ParameterName -eq 'Code' -and $argument -is [System.Management.Automation.Language.StringConstantExpressionAst]) {
+                    Test-PowerShellSource -Source $argument.Value -Name ($Name + ':worker')
+                }
+            }
+        }
+    }
 }
 
 foreach ($file in Get-ChildItem -LiteralPath $Root -Filter '*.ps1' -Recurse) {

@@ -11,9 +11,9 @@ const app = (id: string): AppManifest =>
   JSON.parse(readFileSync(path.join(process.cwd(), 'apps', id + '.json'), 'utf8'));
 
 function actionsFromUi(ui: string): Record<string, unknown[]> {
-  const match = ui.match(/\$ActionJson = \[Text.Encoding\]::UTF8.GetString\(\[Convert\]::FromBase64String\('([^']+)'\)\)/);
+  const match = ui.match(/^\$ActionJson = '((?:[^']|'')*)'$/m);
   assert.ok(match, 'UI exposes its explicit action data');
-  return JSON.parse(Buffer.from(match[1], 'base64').toString('utf8'));
+  return JSON.parse(match[1].replaceAll("''", "'"));
 }
 
 test('single-action tools and dependency-only runtimes keep their action data and PS5.1 arrays', () => {
@@ -46,7 +46,7 @@ test('PowerShell SYSTEM and PsExec actions survive dependency resolution and gen
 });
 
 test('quoted and Unicode display names remain intact in UI and embedded script files', () => {
-  const custom = { ...app('cmtrace-open'), name: "O'Connor | Café" };
+  const custom = { ...app('cmtrace-open'), name: "O'Connor | Café", actions: [{ name: "Café ‘demo’ O'Brien", type: 'app' as const, path: "C:\\Tools\\Café O'Brien.exe" }] };
   const artifacts = generateProvisioningArtifacts([custom]);
   assert.deepEqual(actionsFromUi(artifacts.ui)[custom.name], custom.actions);
   assert.match(artifacts.ui, /O''Connor \| Café/);

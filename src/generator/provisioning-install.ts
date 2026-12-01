@@ -7,9 +7,15 @@ export function generateInstallBlock(app: AppManifest): string {
   const fileName = app.install.fileName ?? app.id + '.download';
   const downloadPath = 'C:\\SandboxToolbox\\Downloads\\' + fileName;
   const lines: string[] = [];
-  const command = (code: string, phase: string, timeout = 900): string =>
-    'Invoke-BmsCommand -Code ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(' +
-    psQuote(utf8Base64(code)) + '))) -Phase ' + psQuote(phase) + ' -TimeoutSeconds ' + timeout;
+  // ASCII source is safe in a single-quoted PowerShell literal. Retain the
+  // previous Unicode-safe transport when a manifest contains non-ASCII code.
+  // Avoiding nested base64 for common commands improves WSB compression.
+  const command = (code: string, phase: string, timeout = 900): string => {
+    const source = /^[\x09\x0a\x0d\x20-\x7e]*$/.test(code)
+      ? psQuote(code)
+      : '([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(' + psQuote(utf8Base64(code)) + ')))';
+    return 'Invoke-BmsCommand -Code ' + source + ' -Phase ' + psQuote(phase) + ' -TimeoutSeconds ' + timeout;
+  };
 
   // Export the exact reviewed architecture-aware script with the Sandbox.
   // This prevents a saved runner from silently loading a different site version.

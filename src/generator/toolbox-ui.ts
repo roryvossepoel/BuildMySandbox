@@ -1,5 +1,5 @@
 import type { AppManifest } from '../types.js';
-import { psQuote, utf8Base64 } from './powershell.js';
+import { psQuote } from './powershell.js';
 
 export interface ToolboxStep {
   id: string;
@@ -19,7 +19,10 @@ export function generateToolboxUi(apps: AppManifest[], steps: ToolboxStep[]): st
     }
     return '  ' + psQuote(app.name) + ' = ' + psQuote(architecture);
   }).join('\n');
-  const actionsBase64 = utf8Base64(JSON.stringify(Object.fromEntries(apps.map(app => [app.name, app.actions ?? []]))));
+  // Keep the JSON ASCII so PowerShell's smart-quote rules cannot alter it.
+  // Literal JSON compresses repeated action paths much better than nested base64.
+  const actionsJson = JSON.stringify(Object.fromEntries(apps.map(app => [app.name, app.actions ?? []])))
+    .replace(/[^\x20-\x7e]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
   return String.raw`
 $ErrorActionPreference = 'SilentlyContinue'
 Add-Type -AssemblyName PresentationFramework
@@ -40,7 +43,7 @@ $RetryButtons = @{}
 $RetryMap = @{
 ${retryEntries}
 }
-$ActionJson = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${actionsBase64}'))
+$ActionJson = ${psQuote(actionsJson)}
 $ActionObject = ConvertFrom-Json $ActionJson
 $ActionMap = @{}
 foreach ($actionProperty in $ActionObject.PSObject.Properties) {
