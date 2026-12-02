@@ -14,7 +14,7 @@ export function generateToolboxUi(apps: AppManifest[], steps: ToolboxStep[]): st
   const retryEntries = steps.filter(step => step.retryPath).map(step => '  ' + psQuote(step.name) + ' = ' + psQuote(step.retryPath!)).join('\n');
   const webviewEntries = apps.filter(app => app.dependencies?.includes('webview2')).map(app => {
     const architecture = app.packageMetadata?.packageArchitecture;
-    if (!architecture || !['x64', 'arm64', 'x86'].includes(architecture)) {
+    if (!architecture || !['x64', 'arm64', 'x86', 'auto'].includes(architecture)) {
       throw new Error(app.id + ': a WebView2 app requires an explicit package architecture.');
     }
     return '  ' + psQuote(app.name) + ' = ' + psQuote(architecture);
@@ -23,6 +23,20 @@ export function generateToolboxUi(apps: AppManifest[], steps: ToolboxStep[]): st
   // Literal JSON compresses repeated action paths much better than nested base64.
   const actionsJson = JSON.stringify(Object.fromEntries(apps.map(app => [app.name, app.actions ?? []])))
     .replace(/[^\x20-\x7e]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+  // The Toolbox starts before provisioning. Newly installed package managers
+  // update registry environment variables, not the existing Toolbox process.
+  const refreshManagerEnvironment = apps.some(app => ['chocolatey', 'scoop', 'unigetui'].includes(app.id)) ? String.raw`
+    foreach ($scope in @('Machine', 'User')) {
+      $paths = [Environment]::GetEnvironmentVariable('Path', $scope) -split ';'
+      foreach ($entry in $paths) {
+        if ($entry -and $entry -notin ($env:Path -split ';')) { $env:Path += ';' + $entry }
+      }
+      foreach ($key in @('ChocolateyInstall', 'SCOOP', 'SCOOP_GLOBAL')) {
+        $value = [Environment]::GetEnvironmentVariable($key, $scope)
+        if ($value) { [Environment]::SetEnvironmentVariable($key, $value, 'Process') }
+      }
+    }
+` : '';
   return String.raw`
 $ErrorActionPreference = 'SilentlyContinue'
 Add-Type -AssemblyName PresentationFramework
@@ -56,6 +70,11 @@ ${webviewEntries}
 function Invoke-ToolAction {
   param($Action, [string]$WebView2Architecture = '')
   try {
+    ${refreshManagerEnvironment}
+    if ($WebView2Architecture -eq 'auto') {
+      $WebView2Architecture = (Get-BmsNativeArchitecture).ToLowerInvariant()
+      if ($WebView2Architecture -eq 'amd64') { $WebView2Architecture = 'x64' }
+    }
     if ($Action.type -eq 'folder') {
       Start-Process -FilePath 'explorer.exe' -ArgumentList ([string]$Action.path) | Out-Null
       return

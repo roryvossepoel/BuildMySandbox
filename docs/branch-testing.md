@@ -148,3 +148,16 @@ winget list --id 7zip.7zip --exact
 Also verify the command in a newly opened, normal PowerShell or Command Prompt (not SYSTEM). Record the WinGet version and whether install/search worked on each architecture. If provisioning fails, record the Toolbox error and `C:\SandboxToolbox\Logs\BuildMySandbox.log`. No source agreements are accepted by the bootstrap, no package installs are triggered automatically, and the existing app provisioning is not switched to WinGet. The project embeds only bootstrap source code; Microsoft binaries are downloaded in the guest.
 
 Official guidance: https://learn.microsoft.com/en-us/windows/package-manager/winget/#install-winget-on-windows-sandbox
+
+## Package manager trial (dev/package-managers)
+
+Use `06-package-managers.wsb` on x64 and ARM64, or the `-dns-appcontrol` variant if both existing guest-only fixes are necessary. Selectable tools: WinGet, Chocolatey, Scoop and UniGetUI. UniGetUI includes two automatic runtime dependencies (Visual C++ and WebView2). The Toolbox should show six tools (plus any selected fixes). No unrelated apps are installed automatically.
+
+- Chocolatey: Open CLI, run `choco --version` and `choco source list`. It uses the official 2.7.5 MSI, not the community feed for the CLI bootstrap. For an individual manual test, review `choco search 7zip --exact` and optionally install an approved package. The public feed is not intended for organizational mass deployment. Use an internal feed for such deployments.
+- Scoop: Open CLI, run `scoop --version`, `scoop bucket list` and `scoop search 7zip`. The official installer supports a Sandbox account and can download ZIPs without Git. Build My Sandbox loads the installer functions and uses its existing .NET ZIP extractor for the temporary extraction directories, avoiding Microsoft.PowerShell.Archive autoload failures observed on ARM64. Installer output and exceptions are logged. If a previous attempt left a partial Scoop directory, retain it under a backup name before retrying; the bootstrap does not erase existing Scoop installations. No additional buckets, Git, or persistent execution-policy changes are requested by this project.
+- UniGetUI: after all selected tools are Ready, click Start. Verify that the GUI opens and recognizes the selected package managers. Inspect Discover and Installed. Confirm the native executable architecture; no package installation or automated updates should be initiated as part of this test.
+- WinGet: Open CLI, run `winget --version`. Existing bootstrap remains unchanged.
+
+Install only packages you have reviewed and are permitted to use. The managers' open-source licenses do not grant rights to the software they download. Confirm x64/ARM64 behavior and report failed tool messages and provisioning logs. Keep the existing security defaults; optional workarounds are not automatic.
+
+Sources: [Chocolatey setup](https://docs.chocolatey.org/en-us/choco/setup/), [community repository usage](https://docs.chocolatey.org/en-us/community-repository/community-packages-disclaimer/), [Scoop installer](https://github.com/ScoopInstaller/Install), [UniGetUI portable mode](https://github.com/Devolutions/UniGetUI/blob/v2026.3.6/docs/PORTABLE.md).

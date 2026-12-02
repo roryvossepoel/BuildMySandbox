@@ -58,6 +58,9 @@ test('pinned GitHub versions match both the release tag and the installer asset'
     if (app.id === 'dependencies') {
       // Upstream puts the version in the release tag, not in this asset name.
       assert.equal(app.install.fileName, 'Dependencies_x64_Release_.without.peview.exe.zip');
+    } else if (app.id === 'unigetui') {
+      // Upstream uses fixed architecture-specific archive names; the tag pins the version.
+      assert.equal(app.install.fileName, 'UniGetUI.x64.zip');
     } else {
       assert.ok(app.install.fileName?.includes(assetVersion), `${app.id}: installer name disagrees with metadata`);
     }
@@ -66,7 +69,8 @@ test('pinned GitHub versions match both the release tag and the installer asset'
       assert.equal(arm.origin, url.origin);
       assert.equal(arm.pathname.split('/').slice(0,-1).join('/'), path.split('/').slice(0,-1).join('/'));
       assert.equal(arm.pathname.split('/').at(-1), app.install.arm64FileName);
-      assert.ok(app.install.arm64FileName?.includes(assetVersion));
+      if (app.id === 'unigetui') assert.equal(app.install.arm64FileName, 'UniGetUI.arm64.zip');
+      else assert.ok(app.install.arm64FileName?.includes(assetVersion));
     }
   }
 });

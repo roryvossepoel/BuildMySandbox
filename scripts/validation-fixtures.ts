@@ -54,6 +54,8 @@ const defaultManualProfiles = [
   profileFor('02-toolbox', ['vscode', 'cmtrace-open', 'powershell7', 'pstools']),
   profileFor('03-host-downloads-readonly', ['7zip'], { mapHostDownloads: true }),
   profileFor('05-winget', ['winget']),
+  profileFor('06-package-managers', ['winget', 'chocolatey', 'scoop', 'unigetui']),
+  profileFor('07-scoop', ['scoop']),
   profileFor('04-packaging-tools', ["installedappview","installedpackagesview","lessmsi","dependencies","winmerge","registrychangesview","hashmyfiles"], { mapHostDownloads: true }),
 ];
 // Let manual testers copy commands and logs between the host and Sandbox.
