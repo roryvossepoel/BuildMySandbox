@@ -210,10 +210,11 @@ function updateBuildSummary() {
 }
 
 function ensureFaqLinks() {
+  const faqHref = document.documentElement.dataset.bmsVariant === 'pro' ? '/faq.html' : './faq.html';
   const nav = document.querySelector<HTMLElement>('.wsb-product-nav');
-  if (nav && ![...nav.querySelectorAll('a')].some((link) => link.getAttribute('href') === './faq.html')) {
+  if (nav && ![...nav.querySelectorAll('a')].some((link) => link.getAttribute('href') === faqHref)) {
     const faq = document.createElement('a');
-    faq.href = './faq.html';
+    faq.href = faqHref;
     faq.textContent = 'FAQ';
     const github = [...nav.querySelectorAll('a')].find((link) => link.textContent?.includes('GitHub'));
     if (github) nav.insertBefore(faq, github); else nav.appendChild(faq);
@@ -221,9 +222,9 @@ function ensureFaqLinks() {
 
   const footerColumn = [...document.querySelectorAll<HTMLElement>('.wsb-footer-column')]
     .find((column) => column.querySelector('h3')?.textContent === 'Builder');
-  if (footerColumn && ![...footerColumn.querySelectorAll('a')].some((link) => link.getAttribute('href') === './faq.html')) {
+  if (footerColumn && ![...footerColumn.querySelectorAll('a')].some((link) => link.getAttribute('href') === faqHref)) {
     const faq = document.createElement('a');
-    faq.href = './faq.html';
+    faq.href = faqHref;
     faq.textContent = 'FAQ & fixes';
     const github = [...footerColumn.querySelectorAll('a')].find((link) => link.textContent?.includes('GitHub'));
     if (github) footerColumn.insertBefore(faq, github); else footerColumn.appendChild(faq);

@@ -194,7 +194,7 @@ function ensureChangelogLink() {
   if (!productColumn || productColumn.querySelector('[data-changelog-link]')) return;
 
   const link = document.createElement('a');
-  link.href = './changelog.html';
+  link.href = document.documentElement.dataset.bmsVariant === 'pro' ? '/changelog.html' : './changelog.html';
   link.dataset.changelogLink = 'true';
   link.textContent = 'Changelog';
 

@@ -26,10 +26,11 @@ function unifySandboxSettings() {
   if (!document.querySelector('.bms-settings-heading')) {
     const heading = document.createElement('div');
     heading.className = 'bms-settings-heading';
+    const isPro = document.documentElement.dataset.bmsVariant === 'pro';
     heading.innerHTML = `
-      <span>🧪 SANDBOX SETTINGS</span>
+      <span>${isPro ? 'SANDBOX SETTINGS' : '🧪 SANDBOX SETTINGS'}</span>
       <div>
-        <strong>Tune your sandbox.</strong>
+        <strong>${isPro ? 'Isolation and resources' : 'Tune your sandbox.'}</strong>
         <small>Networking is required. Everything else is optional.</small>
       </div>
     `;
