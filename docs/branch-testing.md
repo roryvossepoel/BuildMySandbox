@@ -122,3 +122,29 @@ Use `04-packaging-tools.wsb` on x64 and ARM64, or the DNS-only / combined varian
 | HashMyFiles | Hash a test file and compare SHA-256 with Get-FileHash. |
 
 Close the Sandbox between architecture tests. Save the normal provisioning logs when reporting a failure, not the contents of analyzed files or registry snapshots. Confirm the real app functionality rather than relying on Ready alone.
+
+## WinGet trial (dev/winget)
+
+Select **WinGet** in the Toy Box or open the generated `05-winget.wsb`. Run on x64 and ARM64. The DNS workaround variants are available only for guests that actually need them; the standard test does not alter DNS or App Control. Clipboard is enabled in the manual fixture.
+
+WinGet and Microsoft Store are not included in a clean Windows Sandbox. This opt-in uses Microsoft's documented Windows PowerShell 5.1 bootstrap: NuGet, the stable Microsoft.WinGet.Client module from PSGallery, and Repair-WinGetPackageManager -AllUsers. If needed, register App Installer for the Sandbox account. The same bounded worker is used for the initial attempt and Retry. Ready requires the actual CLI to return a version, not just an AppX registration.
+
+After Ready, click **Open CLI** in the Toolbox and run:
+
+```powershell
+winget --version
+winget --info
+winget source list
+winget search --id 7zip.7zip --exact --source winget
+```
+
+If a source agreement is displayed, review it and decide whether to accept. To test installation, optionally install 7-Zip in this disposable guest after reviewing the package and any prompts:
+
+```powershell
+winget install --id 7zip.7zip --exact --source winget
+winget list --id 7zip.7zip --exact
+```
+
+Also verify the command in a newly opened, normal PowerShell or Command Prompt (not SYSTEM). Record the WinGet version and whether install/search worked on each architecture. If provisioning fails, record the Toolbox error and `C:\SandboxToolbox\Logs\BuildMySandbox.log`. No source agreements are accepted by the bootstrap, no package installs are triggered automatically, and the existing app provisioning is not switched to WinGet. The project embeds only bootstrap source code; Microsoft binaries are downloaded in the guest.
+
+Official guidance: https://learn.microsoft.com/en-us/windows/package-manager/winget/#install-winget-on-windows-sandbox

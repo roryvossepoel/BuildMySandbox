@@ -1,5 +1,6 @@
 import type { AppManifest } from '../types.js';
 import chromeInstaller from 'virtual:bms-chrome-installer';
+import { wingetBootstrap } from './winget.js';
 import { psQuote, utf8Base64, utf8FileBase64 } from './powershell.js';
 
 export function generateInstallBlock(app: AppManifest): string {
@@ -16,6 +17,10 @@ export function generateInstallBlock(app: AppManifest): string {
       : '([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(' + psQuote(utf8Base64(code)) + ')))';
     return 'Invoke-BmsCommand -Code ' + source + ' -Phase ' + psQuote(phase) + ' -TimeoutSeconds ' + timeout;
   };
+
+  // Run Microsoft's Sandbox bootstrap in the existing bounded worker, not
+  // as a script downloaded from the live site. Ready requires a working CLI.
+  if (app.id === 'winget') return command(wingetBootstrap, 'Installing WinGet', 900) + ' -ChildReportsProgress';
 
   // Export the exact reviewed architecture-aware script with the Sandbox.
   // This prevents a saved runner from silently loading a different site version.

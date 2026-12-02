@@ -1,0 +1,42 @@
+{
+  "$schema": "../schemas/app.schema.json",
+  "id": "winget",
+  "name": "WinGet",
+  "description": "Windows Package Manager. Enables the stable CLI inside Windows Sandbox for interactive package discovery and installation.",
+  "publisher": "Microsoft",
+  "homepage": "https://learn.microsoft.com/en-us/windows/package-manager/winget/#install-winget-on-windows-sandbox",
+  "category": "windows",
+  "architectures": [
+    "x64",
+    "arm64"
+  ],
+  "packageMetadata": {
+    "versionPolicy": "evergreen",
+    "channel": "stable",
+    "packageArchitecture": "auto",
+    "architectureNote": "Microsoft's repair cmdlet selects the App Installer package and its dependencies. Test on both x64 and ARM64.",
+    "sourceNote": "Official PowerShell Gallery module and Microsoft App Installer bootstrap. No third-party apps are installed automatically.",
+    "lastVerifiedDate": "2026-12-02"
+  },
+  "dependencies": [],
+  "install": {
+    "type": "script",
+    "url": "https://www.powershellgallery.com/packages/Microsoft.WinGet.Client"
+  },
+  "detection": {
+    "type": "command",
+    "value": "$version = & winget.exe --version; if ($LASTEXITCODE -ne 0 -or $version -notmatch '^v?\\d+\\.\\d+') { throw 'WinGet CLI is not working.' }"
+  },
+  "actions": [
+    {
+      "name": "WinGet command prompt",
+      "type": "command",
+      "command": "cmd.exe",
+      "arguments": "/k winget --version",
+      "uiLabel": "Open CLI"
+    }
+  ],
+  "ui": {
+    "recommended": false
+  }
+}
