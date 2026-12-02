@@ -1,0 +1,49 @@
+{
+  "$schema": "../schemas/app.schema.json",
+  "id": "unigetui",
+  "name": "UniGetUI",
+  "description": "Portable graphical interface for installed package managers, including WinGet, Chocolatey and Scoop.",
+  "publisher": "Devolutions",
+  "homepage": "https://devolutions.net/unigetui/",
+  "category": "windows",
+  "architectures": [
+    "x64",
+    "arm64"
+  ],
+  "packageMetadata": {
+    "versionPolicy": "pinned",
+    "version": "2026.3.6",
+    "channel": "stable",
+    "packageArchitecture": "auto",
+    "architectureNote": "Native self-contained x64 or ARM64 portable ZIP selected at runtime.",
+    "sourceNote": "MIT-licensed upstream distribution. Package managers remain independent selections; their sources and packages have separate terms.",
+    "lastVerifiedDate": "2026-12-02"
+  },
+  "dependencies": [
+    "vcredist-x64",
+    "webview2"
+  ],
+  "install": {
+    "type": "zip",
+    "url": "https://github.com/Devolutions/UniGetUI/releases/download/v2026.3.6/UniGetUI.x64.zip",
+    "fileName": "UniGetUI.x64.zip",
+    "arm64Url": "https://github.com/Devolutions/UniGetUI/releases/download/v2026.3.6/UniGetUI.arm64.zip",
+    "arm64FileName": "UniGetUI.arm64.zip",
+    "extractTo": "C:\\SandboxToolbox\\Tools\\UniGetUI"
+  },
+  "detection": {
+    "type": "file",
+    "value": "C:\\SandboxToolbox\\Tools\\UniGetUI\\UniGetUI.exe"
+  },
+  "actions": [
+    {
+      "name": "UniGetUI",
+      "type": "app",
+      "path": "C:\\SandboxToolbox\\Tools\\UniGetUI\\UniGetUI.exe",
+      "uiLabel": "Start"
+    }
+  ],
+  "ui": {
+    "recommended": false
+  }
+}

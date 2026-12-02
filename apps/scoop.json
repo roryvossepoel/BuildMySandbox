@@ -1,0 +1,43 @@
+{
+  "$schema": "../schemas/app.schema.json",
+  "id": "scoop",
+  "name": "Scoop",
+  "description": "User-scoped Windows command-line package manager, especially useful for portable tools.",
+  "publisher": "ScoopInstaller",
+  "homepage": "https://scoop.sh/",
+  "category": "windows",
+  "architectures": [
+    "x64",
+    "arm64"
+  ],
+  "packageMetadata": {
+    "versionPolicy": "evergreen",
+    "channel": "stable",
+    "packageArchitecture": "auto",
+    "architectureNote": "Official PowerShell installer; individual package manifests select supported architectures.",
+    "sourceNote": "MIT or Unlicense; official installer and default main bucket. No additional buckets or Git installation requested by Build My Sandbox.",
+    "lastVerifiedDate": "2026-12-02"
+  },
+  "dependencies": [],
+  "install": {
+    "type": "script",
+    "url": "https://get.scoop.sh",
+    "fileName": "install-scoop.ps1"
+  },
+  "detection": {
+    "type": "command",
+    "value": "$shim = Join-Path $env:USERPROFILE 'scoop\\shims\\scoop.cmd'; if (-not (Test-Path -LiteralPath $shim -PathType Leaf)) { throw 'Scoop command shim was not found.' }; & $shim --version; if ($LASTEXITCODE -ne 0) { throw 'Scoop CLI is not working.' }"
+  },
+  "actions": [
+    {
+      "name": "Scoop command prompt",
+      "type": "command",
+      "command": "cmd.exe",
+      "arguments": "/k scoop --version",
+      "uiLabel": "Open CLI"
+    }
+  ],
+  "ui": {
+    "recommended": false
+  }
+}

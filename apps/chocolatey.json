@@ -1,0 +1,45 @@
+{
+  "$schema": "../schemas/app.schema.json",
+  "id": "chocolatey",
+  "name": "Chocolatey",
+  "description": "Open-source Windows package manager for package creation and interactive installation.",
+  "publisher": "Chocolatey Software",
+  "homepage": "https://docs.chocolatey.org/en-us/choco/setup/",
+  "category": "windows",
+  "architectures": [
+    "x64",
+    "arm64"
+  ],
+  "packageMetadata": {
+    "versionPolicy": "pinned",
+    "version": "2.7.5",
+    "channel": "stable",
+    "packageArchitecture": "x86",
+    "architectureNote": "Official x86 MSI bootstrap; Windows on ARM compatibility is subject to Sandbox testing.",
+    "sourceNote": "Apache 2.0 CLI; official GitHub MSI. Community repository is intended for individual testing, not organizational mass deployment.",
+    "lastVerifiedDate": "2026-12-02"
+  },
+  "dependencies": [],
+  "install": {
+    "type": "msi",
+    "url": "https://github.com/chocolatey/choco/releases/download/2.7.5/chocolatey-2.7.5.0.msi",
+    "fileName": "chocolatey-2.7.5.0.msi",
+    "silentArgs": "/qn /norestart"
+  },
+  "detection": {
+    "type": "command",
+    "value": "$version = & 'C:\\ProgramData\\chocolatey\\bin\\choco.exe' --version; if ($LASTEXITCODE -ne 0 -or $version -notmatch '^\\d+\\.\\d+') { throw 'Chocolatey CLI is not working.' }"
+  },
+  "actions": [
+    {
+      "name": "Chocolatey command prompt",
+      "type": "command",
+      "command": "cmd.exe",
+      "arguments": "/k choco --version",
+      "uiLabel": "Open CLI"
+    }
+  ],
+  "ui": {
+    "recommended": false
+  }
+}

@@ -49,6 +49,7 @@ function Start-BmsWebView2App {
   Write-BmsLog "Launching $FilePath with WebView2 $($runtime.Version) at $($runtime.Path)."
   $start = New-Object System.Diagnostics.ProcessStartInfo
   $start.FileName = $FilePath
+  $start.WorkingDirectory = Split-Path -Parent $FilePath
   $start.Arguments = $Arguments
   $start.UseShellExecute = $false
   $start.EnvironmentVariables['WEBVIEW2_BROWSER_EXECUTABLE_FOLDER'] = $runtime.Path
