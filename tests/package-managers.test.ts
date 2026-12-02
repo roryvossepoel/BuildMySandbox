@@ -17,6 +17,13 @@ test('Chocolatey and Scoop use their official installer and working CLI detectio
   assert.equal(scoop.install.type, 'script');
   assert.match(scoop.detection.value, /scoop\.cmd/);
   assert.match(scoop.detection.value, /--version/);
+  const scoopBlock = generateInstallBlock(scoop);
+  assert.match(scoopBlock, /SCOOP_NOINSTALL/);
+  assert.match(scoopBlock, /function Expand-ZipArchive/);
+  assert.match(scoopBlock, /Expand-Zip -ZipPath \$path -DestinationPath \$to/);
+  assert.match(scoopBlock, /Install-Scoop \| ForEach-Object/);
+  assert.match(scoopBlock, /-ChildReportsProgress/);
+  assert.doesNotMatch(scoopBlock, /Microsoft\.PowerShell\.Archive\\Expand-Archive/);
   for (const tool of [choco,scoop]) {
     assert.equal(tool.ui?.recommended, false);
     assert.deepEqual(tool.dependencies, []);

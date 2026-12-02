@@ -22,6 +22,32 @@ export function generateInstallBlock(app: AppManifest): string {
   // as a script downloaded from the live site. Ready requires a working CLI.
   if (app.id === 'winget') return command(wingetBootstrap, 'Installing WinGet', 900) + ' -ChildReportsProgress';
 
+  // Scoop's upstream installer supports loading its functions without running.
+  // Use the existing .NET extractor for its temporary ZIP directories: the
+  // Windows Sandbox ARM64 image may not load Microsoft.PowerShell.Archive.
+  if (app.id === 'scoop') {
+    const bootstrap = String.raw`try {
+  $env:SCOOP_NOINSTALL = 'true'
+  . ${psQuote(downloadPath)} -ScoopDir (Join-Path $env:USERPROFILE 'scoop') -RunAsAdmin
+  function Expand-ZipArchive {
+    param([string]$path, [string]$to)
+    Write-BmsState -Status 'INSTALLING' -Phase 'Extracting' -Force
+    Expand-Zip -ZipPath $path -DestinationPath $to
+  }
+  Test-LanguageMode
+  Write-BmsState -Status 'INSTALLING' -Phase 'Installing Scoop' -Force
+  Install-Scoop | ForEach-Object { Write-BmsLog ([string]$_) }
+  Write-BmsState -Status 'INSTALLING' -Phase 'Checking installation' -Force
+  ${app.detection.value}
+} catch {
+  Write-BmsState -Status 'FAILED' -Message $_.Exception.Message -Force
+  throw
+}`;
+    return 'Download-File -Url ' + psQuote(app.install.url) + ' -Output ' +
+      psQuote(downloadPath) + ' -Description ' + psQuote(app.name) + '\n' +
+      command(bootstrap, 'Installing Scoop', 900) + ' -ChildReportsProgress';
+  }
+
   // Export the exact reviewed architecture-aware script with the Sandbox.
   // This prevents a saved runner from silently loading a different site version.
   if (app.id === 'google-chrome' && app.install.type === 'script') {
