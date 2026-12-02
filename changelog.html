@@ -51,8 +51,12 @@
       <article class="change-release latest">
         <aside class="change-date"><time datetime="2026-12-02">2 Dec 2026</time><span>Latest</span></aside>
         <div class="change-card">
-          <div class="change-heading"><span>PACKAGING + FILE ANALYSIS</span><h2>Eight new tools for your Sandbox</h2></div>
+          <div class="change-heading"><span>PACKAGING + PACKAGE MANAGEMENT</span><h2>Eleven new tools for your Sandbox</h2></div>
           <div class="change-items">
+            <div><b>📦</b><p><strong>Chocolatey added</strong><span>Enable the open-source Chocolatey CLI using the official MSI. Open a command prompt from the Toolbox to explore packages and sources. The public community repository is intended for individual testing, not organizational mass deployment.</span></p></div>
+            <div><b>🛠️</b><p><strong>Scoop added</strong><span>Enable the user-scoped package manager for portable tools. The official bootstrap uses the Toolbox's .NET ZIP extractor to avoid PowerShell Archive module loading failures in Windows Sandbox.</span></p></div>
+            <div><b>🧰</b><p><strong>UniGetUI added</strong><span>Explore installed package managers through a graphical interface. The Sandbox downloads the native x64 or ARM64 portable archive and includes the required runtime dependencies automatically.</span></p></div>
+            <div><b>🔧</b><p><strong>Package manager integration</strong><span>The Toolbox refreshes PATH before launching newly installed package managers. All managers remain optional; existing application installation methods are unchanged. Packages are installed only when requested by the user.</span></p></div>
             <div><b>📦</b><p><strong>WinGet added</strong><span>Enable Windows Package Manager as an optional tool. The Sandbox installs the stable CLI using Microsoft's official bootstrap and provides an Open CLI action in the Toolbox. Search for and install packages yourself; existing tools keep their original installation methods. The WinGet bootstrap has been tested on x64 and ARM64.</span></p></div>
             <div><b>📦</b><p><strong>lessmsi added</strong><span>Inspect MSI tables and extract installer files without installing the application.</span></p></div>
             <div><b>🧩</b><p><strong>InstalledPackagesView added</strong><span>Inspect installed Windows Installer packages and their associated files, registry entries and components.</span></p></div>
