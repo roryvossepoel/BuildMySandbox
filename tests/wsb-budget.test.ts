@@ -20,5 +20,6 @@ test('the complete catalog stays below the Windows command-line limit', () => {
   const command = xmlCommand.replace(/&(amp|quot|apos|lt|gt);/g, (_, entity) => ({ amp: '&', quot: '"', apos: "'", lt: '<', gt: '>' })[entity]!);
   // CreateProcessW permits 32,767 UTF-16 characters, including the final null.
   // Leave room for Windows to expand powershell.exe to its full path.
+  console.log(`Full catalog LogonCommand length: ${command.length} characters`);
   assert.ok(command.length < 31_000, `LogonCommand is ${command.length} characters; reduce embedded duplication before adding more tools.`);
 });

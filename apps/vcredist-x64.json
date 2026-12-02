@@ -1,0 +1,37 @@
+{
+  "$schema": "../schemas/app.schema.json",
+  "id": "vcredist-x64",
+  "name": "Microsoft Visual C++ Runtime (x64)",
+  "description": "Microsoft Visual C++ v14 runtime required by Dependencies.",
+  "publisher": "Microsoft",
+  "homepage": "https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/",
+  "category": "runtime",
+  "architectures": [
+    "x64",
+    "arm64"
+  ],
+  "packageMetadata": {
+    "versionPolicy": "evergreen",
+    "channel": "stable",
+    "packageArchitecture": "x64",
+    "architectureNote": "Microsoft x64 installer also contains ARM64 runtime files; Dependencies needs the x64 runtime.",
+    "sourceNote": "Downloaded directly from Microsoft; no runtime binaries are redistributed.",
+    "lastVerifiedDate": "2026-12-02"
+  },
+  "dependencies": [],
+  "install": {
+    "type": "exe",
+    "url": "https://aka.ms/vc14/vc_redist.x64.exe",
+    "fileName": "vc_redist.x64.exe",
+    "silentArgs": "/install /quiet /norestart"
+  },
+  "detection": {
+    "type": "command",
+    "value": "$vc = Get-ItemProperty -LiteralPath 'HKLM:\\SOFTWARE\\Microsoft\\VisualStudio\\14.0\\VC\\Runtimes\\x64' -ErrorAction SilentlyContinue\nif (-not $vc -or $vc.Installed -ne 1 -or $vc.Major -lt 14) { throw 'The x64 Visual C++ v14 runtime was not detected.' }"
+  },
+  "actions": [],
+  "ui": {
+    "dependencyOnly": true,
+    "badge": "dependency"
+  }
+}

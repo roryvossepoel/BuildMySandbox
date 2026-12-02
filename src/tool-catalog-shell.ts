@@ -251,25 +251,8 @@ function ensureToolDetailsButtons() {
   });
 }
 
-function sortToyBoxByName() {
-  const container = document.querySelector<HTMLElement>('.toybox-categories');
-  if (!container) return;
-
-  const shells = [...container.querySelectorAll<HTMLElement>('.bms-tool-card-shell')];
-  shells.sort((left, right) => {
-    const leftId = left.querySelector<HTMLButtonElement>('[data-app-add]')?.dataset.appAdd;
-    const rightId = right.querySelector<HTMLButtonElement>('[data-app-add]')?.dataset.appAdd;
-    const leftName = leftId ? catalog.get(leftId)?.name ?? leftId : '';
-    const rightName = rightId ? catalog.get(rightId)?.name ?? rightId : '';
-    return leftName.localeCompare(rightName, undefined, { sensitivity: 'base', numeric: true });
-  });
-
-  for (const shell of shells) container.appendChild(shell);
-}
-
 function enhanceToolCatalog() {
   ensureToolDetailsButtons();
-  sortToyBoxByName();
   updateLimitState();
 }
 

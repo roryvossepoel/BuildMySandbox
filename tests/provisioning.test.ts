@@ -11,9 +11,9 @@ const app = (id: string): AppManifest =>
   JSON.parse(readFileSync(path.join(process.cwd(), 'apps', id + '.json'), 'utf8'));
 
 function actionsFromUi(ui: string): Record<string, unknown[]> {
-  const match = ui.match(/\$ActionJson = \[Text.Encoding\]::UTF8.GetString\(\[Convert\]::FromBase64String\('([^']+)'\)\)/);
+  const match = ui.match(/^\$ActionJson = '((?:[^']|'')*)'$/m);
   assert.ok(match, 'UI exposes its explicit action data');
-  return JSON.parse(Buffer.from(match[1], 'base64').toString('utf8'));
+  return JSON.parse(match[1].replaceAll("''", "'"));
 }
 
 test('single-action tools and dependency-only runtimes keep their action data and PS5.1 arrays', () => {
@@ -46,7 +46,7 @@ test('PowerShell SYSTEM and PsExec actions survive dependency resolution and gen
 });
 
 test('quoted and Unicode display names remain intact in UI and embedded script files', () => {
-  const custom = { ...app('cmtrace-open'), name: "O'Connor | Café" };
+  const custom = { ...app('cmtrace-open'), name: "O'Connor | Café", actions: [{ name: "Café ‘demo’ O'Brien", type: 'app' as const, path: "C:\\Tools\\Café O'Brien.exe" }] };
   const artifacts = generateProvisioningArtifacts([custom]);
   assert.deepEqual(actionsFromUi(artifacts.ui)[custom.name], custom.actions);
   assert.match(artifacts.ui, /O''Connor \| Café/);
@@ -117,7 +117,7 @@ test('WebView2 first attempts and retries share one bundled native installer', (
   const runtime = app('webview2');
   const artifacts = generateProvisioningArtifacts([runtime]);
   assert.equal(generateInstallBlock(runtime), 'Invoke-BmsWebView2Install');
-  assert.ok(artifacts.runner.includes('-Action {\nInvoke-BmsWebView2Install\n}'));
+  assert.ok(artifacts.runner.includes("& 'C:\\SandboxToolbox\\Retry\\webview2.ps1'"));
   assert.ok(artifacts.retryScripts.webview2.includes('-Action {\nInvoke-BmsWebView2Install\n}'));
   assert.match(artifacts.helpers, /function Invoke-BmsWebView2Install/);
   assert.ok(artifacts.helpers.includes(runtime.install.url), 'Catalog and installer use the same reviewed x64 source');

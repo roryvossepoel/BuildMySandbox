@@ -1,0 +1,43 @@
+{
+  "$schema": "../schemas/app.schema.json",
+  "id": "registrychangesview",
+  "name": "RegistryChangesView",
+  "description": "Compare Windows registry snapshots and export changes.",
+  "publisher": "NirSoft",
+  "homepage": "https://www.nirsoft.net/utils/registry_changes_view.html",
+  "category": "troubleshooting",
+  "architectures": [
+    "x64",
+    "arm64"
+  ],
+  "packageMetadata": {
+    "versionPolicy": "evergreen",
+    "channel": "stable",
+    "packageArchitecture": "x64",
+    "architectureNote": "x64 executable; Windows on ARM uses x64 emulation. ARM64 functionality requires practical validation.",
+    "sourceNote": "Official unmodified freeware archive; direct download in the Sandbox, not redistributed.",
+    "lastVerifiedDate": "2026-12-02"
+  },
+  "dependencies": [],
+  "install": {
+    "type": "zip",
+    "url": "https://www.nirsoft.net/utils/registrychangesview-x64.zip",
+    "fileName": "registrychangesview-x64.zip",
+    "extractTo": "C:\\SandboxToolbox\\Tools\\RegistryChangesView"
+  },
+  "detection": {
+    "type": "file",
+    "value": "C:\\SandboxToolbox\\Tools\\RegistryChangesView\\RegistryChangesView.exe"
+  },
+  "actions": [
+    {
+      "name": "RegistryChangesView",
+      "type": "app",
+      "path": "C:\\SandboxToolbox\\Tools\\RegistryChangesView\\RegistryChangesView.exe",
+      "uiLabel": "Start"
+    }
+  ],
+  "ui": {
+    "recommended": false
+  }
+}

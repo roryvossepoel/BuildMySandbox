@@ -7,15 +7,38 @@ export function generateInstallBlock(app: AppManifest): string {
   const fileName = app.install.fileName ?? app.id + '.download';
   const downloadPath = 'C:\\SandboxToolbox\\Downloads\\' + fileName;
   const lines: string[] = [];
-  const command = (code: string, phase: string, timeout = 900): string =>
-    'Invoke-BmsCommand -Code ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(' +
-    psQuote(utf8Base64(code)) + '))) -Phase ' + psQuote(phase) + ' -TimeoutSeconds ' + timeout;
+  // ASCII source is safe in a single-quoted PowerShell literal. Retain the
+  // previous Unicode-safe transport when a manifest contains non-ASCII code.
+  // Avoiding nested base64 for common commands improves WSB compression.
+  const command = (code: string, phase: string, timeout = 900): string => {
+    const source = /^[\x09\x0a\x0d\x20-\x7e]*$/.test(code)
+      ? psQuote(code)
+      : '([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(' + psQuote(utf8Base64(code)) + ')))';
+    return 'Invoke-BmsCommand -Code ' + source + ' -Phase ' + psQuote(phase) + ' -TimeoutSeconds ' + timeout;
+  };
 
   // Export the exact reviewed architecture-aware script with the Sandbox.
   // This prevents a saved runner from silently loading a different site version.
   if (app.id === 'google-chrome' && app.install.type === 'script') {
     lines.push('[IO.File]::WriteAllBytes(' + psQuote(downloadPath) +
       ', [Convert]::FromBase64String(' + psQuote(utf8FileBase64(chromeInstaller)) + '))');
+  } else if (app.install.type === 'zip' && app.install.arm64Url && app.install.arm64FileName) {
+    // Native ZIP selection at runtime; the same block is used for Retry.
+    const armPath = 'C:\\SandboxToolbox\\Downloads\\' + app.install.arm64FileName;
+    const extractTo = app.install.extractTo;
+    if (!extractTo) throw new Error(app.id + ': zip install requires extractTo');
+    const downloadAndExtract = (url: string, path: string) =>
+      'Download-File -Url ' + psQuote(url) + ' -Output ' + psQuote(path) + ' -Description ' + psQuote(app.name) + '\n' +
+      command('Expand-Zip -ZipPath ' + psQuote(path) + ' -DestinationPath ' + psQuote(extractTo), 'Extracting');
+    lines.push("try { $osArch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() } catch { $osArch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE } }");
+    lines.push("switch ($osArch.ToUpperInvariant()) {\n  'ARM64' {\n" + downloadAndExtract(app.install.arm64Url, armPath) + "\n  }\n  { $_ -in @('X64','AMD64') } {\n" + downloadAndExtract(app.install.url, downloadPath) + "\n  }\n  default { throw 'Unsupported native architecture for this archive.' }\n}");
+  } else if (app.id === 'vcredist-x64') {
+    // Skip downloading an already installed compatible v14 runtime.
+    lines.push("$vc = Get-ItemProperty -LiteralPath 'HKLM:\\SOFTWARE\\Microsoft\\VisualStudio\\14.0\\VC\\Runtimes\\x64' -ErrorAction SilentlyContinue");
+    lines.push("if (-not $vc -or $vc.Installed -ne 1 -or $vc.Major -lt 14) {");
+    lines.push('Download-File -Url ' + psQuote(app.install.url) + ' -Output ' + psQuote(downloadPath) + ' -Description ' + psQuote(app.name));
+    lines.push('Invoke-BmsProcess -FilePath ' + psQuote(downloadPath) + ' -Arguments ' + psQuote(app.install.silentArgs ?? '') + " -Phase 'Installing' -SuccessCodes @(0,3010,1638)");
+    lines.push('}');
   } else {
     lines.push('Download-File -Url ' + psQuote(app.install.url) + ' -Output ' +
       psQuote(downloadPath) + ' -Description ' + psQuote(app.name));
@@ -24,6 +47,7 @@ export function generateInstallBlock(app: AppManifest): string {
   switch (app.install.type) {
     case 'zip':
       if (!app.install.extractTo) throw new Error(app.id + ': zip install requires extractTo');
+      if (app.install.arm64Url && app.install.arm64FileName) break;
       lines.push(command('Expand-Zip -ZipPath ' + psQuote(downloadPath) +
         ' -DestinationPath ' + psQuote(app.install.extractTo), 'Extracting'));
       break;
@@ -35,6 +59,7 @@ export function generateInstallBlock(app: AppManifest): string {
         psQuote(app.install.extractTo) + ' ' + psQuote(fileName) + ') -Force', 'Installing'));
       break;
     case 'exe':
+      if (app.id === 'vcredist-x64') break;
       lines.push('Invoke-BmsProcess -FilePath ' + psQuote(downloadPath) +
         ' -Arguments ' + psQuote(app.install.silentArgs ?? '') + " -Phase 'Installing'");
       break;

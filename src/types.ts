@@ -36,6 +36,8 @@ export interface AppManifest {
     type: InstallType;
     url: string;
     fileName?: string;
+    arm64Url?: string;
+    arm64FileName?: string;
     silentArgs?: string;
     extractTo?: string;
     postInstall?: string[];

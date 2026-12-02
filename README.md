@@ -53,9 +53,9 @@ Dependencies remain visible, too. For example, CMTrace Open brings in **Microsof
 | --- | --- |
 | Browsers | Google Chrome, Mozilla Firefox |
 | Editors and shells | Notepad++, PowerShell 7, Visual Studio Code |
-| Logs and diagnostics | CMTrace Classic, CMTrace Open, Process Explorer, Process Monitor, Sigcheck |
-| Packaging and utilities | 7-Zip, IconsExtract, Orca MSI Editor, PsExec, Regshot, UninstallView |
-| Dependencies | Microsoft Edge WebView2 Runtime |
+| Logs and diagnostics | CMTrace Classic, CMTrace Open, Dependencies, Process Explorer, Process Monitor, RegistryChangesView, Sigcheck |
+| Packaging and utilities | 7-Zip, HashMyFiles, IconsExtract, InstalledAppView, InstalledPackagesView, lessmsi, Orca MSI Editor, PsExec, Regshot, UninstallView, WinMerge |
+| Dependencies | Microsoft Edge WebView2 Runtime, Microsoft Visual C++ Runtime (x64) |
 
 The [application manifests](apps/) define downloads, detection, dependencies and launch actions. Tool Details explains whether a download pins a release, follows the vendor's current release or has an unverified version. Package architecture is listed separately from host compatibility.
 

@@ -106,9 +106,20 @@ test('search, scroll and keyboard focus survive builder actions and tool dialogs
   const scroller = page.locator('.toybox-categories');
   const bottomTool = page.locator('[data-app-add="vscode"]');
   await bottomTool.scrollIntoViewIfNeeded();
-  const scrollTop = await scroller.evaluate((element) => element.scrollTop);
-  expect(scrollTop).toBeGreaterThan(0);
+  // Playwright may scroll the target into view again during click actionability.
+  // Measure at the capture phase of the actual click, before the app rerenders.
+  await bottomTool.evaluate((element) => {
+    element.addEventListener('click', () => {
+      const list = element.closest('.toybox-categories');
+      if (!list) throw new Error('Toy Box scroller not found');
+      document.documentElement.dataset.bmsTestScrollTop = String(list.scrollTop);
+    }, { capture: true, once: true });
+  });
   await bottomTool.click();
+  const measured = await page.locator('html').getAttribute('data-bms-test-scroll-top');
+  expect(measured).not.toBeNull();
+  const scrollTop = Number(measured);
+  expect(scrollTop).toBeGreaterThan(0);
   await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBeCloseTo(scrollTop, 0);
   await toggle(page, '[data-bms-option="mapHostDownloads"]', true);
   await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBeCloseTo(scrollTop, 0);
@@ -149,4 +160,21 @@ test('new details and save controls fit ultrawide and narrow layouts', async ({ 
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
     await page.keyboard.press('Escape');
   }
+});
+
+test('packaging additions appear alphabetically and runtimes stay dependency-only', async ({ page }) => {
+  await page.goto('/');
+  const list = page.locator('.toybox-categories [data-app-add]');
+  const names = await list.locator('.toy-copy strong').allTextContents();
+  expect(names).toEqual([...names].sort((a,b) => a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true })));
+  await expect(page.locator('[data-app-add="vcredist-x64"]')).toHaveCount(0);
+  await expect(page.locator('[data-app-add="webview2"]')).toHaveCount(0);
+  for (const id of ['installedappview','installedpackagesview','lessmsi','dependencies','winmerge','registrychangesview','hashmyfiles']) {
+    await expect(page.locator('[data-app-add="' + id + '"]')).toHaveCount(1);
+  }
+  await page.locator('#tool-search').fill('dependencies');
+  await page.locator('[data-app-add="dependencies"]').click();
+  await expect(page.locator('.dependency-shelf')).toContainText('Microsoft Visual C++ Runtime (x64)');
+  await expect(page.locator('[data-app-remove="dependencies"]')).toHaveCount(1);
+  await expect(page.locator('[data-app-remove="vcredist-x64"]')).toHaveCount(0);
 });

@@ -4,6 +4,8 @@
   grid-template-columns: 1fr;
   gap: 10px;
   align-content: start;
+  /* The builder restores scroll explicitly; browser anchoring must not move it. */
+  overflow-anchor: none;
 }
 
 .toy-category,

@@ -106,3 +106,19 @@ The supplied test files have clipboard sharing enabled, so the log files can be 
 - The configuration JSON or `.wsb` used for that test.
 
 The automated checks validate the site, configuration data, generated PowerShell syntax and selected regressions. They do not replace real installation and launch tests in Windows Sandbox on ARM64 and x64.
+
+## Additional packaging-tool trial (dev/packaging-tools)
+
+Use `04-packaging-tools.wsb` on x64 and ARM64, or the DNS-only / combined variants only if the corresponding workaround is necessary on your guest. Host Downloads is read-only and clipboard is enabled for this manual fixture. Expect 8 tool steps (7 selected tools and the automatically added Visual C++ x64 runtime), plus any selected fixes.
+
+| Tool | Manual pass criteria |
+| --- | --- |
+| InstalledAppView | Opens and displays installed AppX/MSIX apps; view a manifest. Compare results with Get-AppxPackage; a clean Sandbox may have only a small catalog. |
+| InstalledPackagesView | Opens; use a known MSI-installed application to check the product/component information. An empty inventory on a clean Sandbox is not an installation failure. |
+| lessmsi | Open a trusted test MSI, view properties/tables and extract its files into a guest-local folder. Open CLI and run lessmsi.exe with help. |
+| Dependencies | Runtime shows Ready, no Start button. Launch GUI and inspect a known x64 DLL; exercise the CLI. On ARM64 do not claim native ARM64 DLL analysis until verified. The older unsigned program can be subject to Windows warnings; do not bypass protections merely to make a test pass. |
+| WinMerge | Compare two small text files and two folders. Verify the PE architecture of WinMergeU.exe matches the guest (x64/ARM64). |
+| RegistryChangesView | Create a guest-local snapshot, change a harmless HKCU test value, then compare and identify the change. Do not copy entire registry snapshots to shared storage. |
+| HashMyFiles | Hash a test file and compare SHA-256 with Get-FileHash. |
+
+Close the Sandbox between architecture tests. Save the normal provisioning logs when reporting a failure, not the contents of analyzed files or registry snapshots. Confirm the real app functionality rather than relying on Ready alone.

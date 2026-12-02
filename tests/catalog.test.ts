@@ -55,7 +55,19 @@ test('pinned GitHub versions match both the release tag and the installer asset'
     assert.equal(release[1].replace(/^v/, ''), metadata.version, `${app.id}: release tag disagrees with metadata`);
     assert.equal(decodeURIComponent(release[2]), app.install.fileName, `${app.id}: downloaded filename mismatch`);
     const assetVersion = app.id === '7zip' ? metadata.version.replaceAll('.', '') : metadata.version;
-    assert.ok(app.install.fileName?.includes(assetVersion), `${app.id}: installer name disagrees with metadata`);
+    if (app.id === 'dependencies') {
+      // Upstream puts the version in the release tag, not in this asset name.
+      assert.equal(app.install.fileName, 'Dependencies_x64_Release_.without.peview.exe.zip');
+    } else {
+      assert.ok(app.install.fileName?.includes(assetVersion), `${app.id}: installer name disagrees with metadata`);
+    }
+    if (app.install.arm64Url) {
+      const arm = new URL(app.install.arm64Url);
+      assert.equal(arm.origin, url.origin);
+      assert.equal(arm.pathname.split('/').slice(0,-1).join('/'), path.split('/').slice(0,-1).join('/'));
+      assert.equal(arm.pathname.split('/').at(-1), app.install.arm64FileName);
+      assert.ok(app.install.arm64FileName?.includes(assetVersion));
+    }
   }
 });
 

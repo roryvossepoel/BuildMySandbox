@@ -1,0 +1,52 @@
+{
+  "$schema": "../schemas/app.schema.json",
+  "id": "lessmsi",
+  "name": "lessmsi",
+  "description": "View MSI tables and extract Windows Installer files without installing the application.",
+  "publisher": "Scott Willeke",
+  "homepage": "https://lessmsi.activescott.com/",
+  "category": "packaging",
+  "architectures": [
+    "x64",
+    "arm64"
+  ],
+  "packageMetadata": {
+    "versionPolicy": "pinned",
+    "version": "2.12.9",
+    "channel": "stable",
+    "packageArchitecture": "x86",
+    "architectureNote": "32-bit .NET Framework 4.8 application; x86 emulation on ARM64. Uses Windows' included .NET Framework.",
+    "sourceNote": "MIT; official release ZIP with all files preserved.",
+    "lastVerifiedDate": "2026-12-02"
+  },
+  "dependencies": [],
+  "install": {
+    "type": "zip",
+    "url": "https://github.com/activescott/lessmsi/releases/download/v2.12.9/lessmsi-v2.12.9.zip",
+    "fileName": "lessmsi-v2.12.9.zip",
+    "extractTo": "C:\\SandboxToolbox\\Tools\\lessmsi"
+  },
+  "detection": {
+    "type": "command",
+    "value": "if (-not (Test-Path -LiteralPath 'C:\\SandboxToolbox\\Tools\\lessmsi\\lessmsi-gui.exe' -PathType Leaf) -or -not (Test-Path -LiteralPath 'C:\\SandboxToolbox\\Tools\\lessmsi\\lessmsi.exe' -PathType Leaf)) { throw 'lessmsi GUI or CLI is missing.' }"
+  },
+  "actions": [
+    {
+      "name": "lessmsi",
+      "type": "app",
+      "path": "C:\\SandboxToolbox\\Tools\\lessmsi\\lessmsi-gui.exe",
+      "uiLabel": "Start"
+    },
+    {
+      "name": "lessmsi CLI",
+      "type": "command",
+      "command": "cmd.exe",
+      "arguments": "/k cd /d \"C:\\SandboxToolbox\\Tools\\lessmsi\"",
+      "uiLabel": "Open CLI",
+      "startMenu": false
+    }
+  ],
+  "ui": {
+    "recommended": false
+  }
+}

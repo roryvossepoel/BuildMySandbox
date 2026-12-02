@@ -2,7 +2,7 @@ import type { AppManifest } from '../types.js';
 import { psQuote, utf8Base64 } from './powershell.js';
 import { provisioningHelpers } from './provisioning-helpers.js';
 import { webview2Helpers } from './webview2.js';
-import { generateInstallBlock, generateRetryScript } from './provisioning-install.js';
+import { generateRetryScript } from './provisioning-install.js';
 import { generateToolboxUi, type ToolboxStep } from './toolbox-ui.js';
 import toolboxIconBase64 from 'virtual:bms-toolbox-icon';
 
@@ -36,10 +36,11 @@ export function generateProvisioningArtifacts(
     'if (-not (Test-BmsStepLocked -Id ' + psQuote(step.id) + ')) { Initialize-BmsStep -Id ' +
     psQuote(step.id) + ' -Name ' + psQuote(step.name) + "; Write-BmsState -Status 'PENDING' -Force }",
   ).join('\n');
+  // Execute the same materialized per-tool script for the initial pass and Retry.
+  // Avoid embedding a second copy of every install block in the WSB command.
   const appBlocks = apps.map(app =>
-    'Invoke-BmsStep -Id ' + psQuote(app.id) + ' -Name ' + psQuote(app.name) +
-    ' -Action {\n' + generateInstallBlock(app) + '\n}',
-  ).join('\n\n');
+    '& ' + psQuote('C:\\SandboxToolbox\\Retry\\' + app.id + '.ps1'),
+  ).join('\n');
   const dnsBlock = features.dnsRecovery
     ? "Invoke-BmsStep -Id 'fix-dns-recovery' -Name 'DNS recovery' -Action { Invoke-DnsRecovery }" : '';
   const appControlCode = String.raw`Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' -Name 'VerifiedAndReputablePolicyState' -Value 0 -ErrorAction Stop

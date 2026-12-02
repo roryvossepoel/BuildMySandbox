@@ -1,0 +1,54 @@
+{
+  "$schema": "../schemas/app.schema.json",
+  "id": "dependencies",
+  "name": "Dependencies",
+  "description": "Analyze static DLL imports, exports and dependency resolution.",
+  "publisher": "lucasg",
+  "homepage": "https://github.com/lucasg/Dependencies",
+  "category": "troubleshooting",
+  "architectures": [
+    "x64",
+    "arm64"
+  ],
+  "packageMetadata": {
+    "versionPolicy": "pinned",
+    "version": "1.11.1",
+    "channel": "stable",
+    "packageArchitecture": "x64",
+    "architectureNote": "x64 build, with emulation on ARM64. Native ARM64 binary analysis is not guaranteed.",
+    "sourceNote": "MIT; official release without PEView. This older unsigned release may trigger Windows warnings.",
+    "lastVerifiedDate": "2026-12-02"
+  },
+  "dependencies": [
+    "vcredist-x64"
+  ],
+  "install": {
+    "type": "zip",
+    "url": "https://github.com/lucasg/Dependencies/releases/download/v1.11.1/Dependencies_x64_Release_.without.peview.exe.zip",
+    "fileName": "Dependencies_x64_Release_.without.peview.exe.zip",
+    "extractTo": "C:\\SandboxToolbox\\Tools\\Dependencies"
+  },
+  "detection": {
+    "type": "command",
+    "value": "if (-not (Test-Path -LiteralPath 'C:\\SandboxToolbox\\Tools\\Dependencies\\DependenciesGui.exe' -PathType Leaf) -or -not (Test-Path -LiteralPath 'C:\\SandboxToolbox\\Tools\\Dependencies\\Dependencies.exe' -PathType Leaf)) { throw 'Dependencies GUI or CLI is missing.' }"
+  },
+  "actions": [
+    {
+      "name": "Dependencies",
+      "type": "app",
+      "path": "C:\\SandboxToolbox\\Tools\\Dependencies\\DependenciesGui.exe",
+      "uiLabel": "Start"
+    },
+    {
+      "name": "Dependencies CLI",
+      "type": "command",
+      "command": "cmd.exe",
+      "arguments": "/k cd /d \"C:\\SandboxToolbox\\Tools\\Dependencies\"",
+      "uiLabel": "Open CLI",
+      "startMenu": false
+    }
+  ],
+  "ui": {
+    "recommended": false
+  }
+}
