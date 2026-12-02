@@ -24,6 +24,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: 'index.html',
+        pro: 'pro/index.html',
         faq: 'faq.html',
         learn: 'learn.html',
         changelog: 'changelog.html',
