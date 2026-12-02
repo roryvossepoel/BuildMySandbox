@@ -107,10 +107,16 @@ test('first attempts and retries share deadlines, process locks and the bundled 
   assert.match(artifacts.ui, /MB received/);
   const chromeRetry = artifacts.retryScripts['google-chrome'];
   assert.doesNotMatch(chromeRetry, /Download-File -Url 'https:\/\/buildmysandbox\.com\/installers/);
-  const embedded = chromeRetry.match(/WriteAllBytes\('[^']+install-google-chrome\.ps1', \[Convert\]::FromBase64String\('([^']+)'\)\)/);
-  assert.ok(embedded);
-  assert.equal(Buffer.from(embedded[1], 'base64').toString('utf8').replace(/^\uFEFF/, ''),
-    readFileSync(path.join(process.cwd(), 'public/installers/install-google-chrome.ps1'), 'utf8'));
+  const literal = chromeRetry.match(/WriteAllText\('[^']+install-google-chrome\.ps1', '((?:[^']|'')*)', \[Text.Encoding\]::UTF8\)/);
+  const encoded = chromeRetry.match(/WriteAllBytes\('[^']+install-google-chrome\.ps1', \[Convert\]::FromBase64String\('([^']+)'\)\)/);
+  const reviewedSource = readFileSync(path.join(process.cwd(), 'public/installers/install-google-chrome.ps1'), 'utf8');
+  if (/^[\x09\x0a\x0d\x20-\x7e]*$/.test(reviewedSource)) {
+    assert.ok(literal, 'ASCII installer source should use the more compact literal transport');
+    assert.equal(literal[1].replaceAll("''", "'"), reviewedSource);
+  } else {
+    assert.ok(encoded, 'Non-ASCII installer source must retain its Unicode-safe transport');
+    assert.equal(Buffer.from(encoded[1], 'base64').toString('utf8').replace(/^\uFEFF/, ''), reviewedSource);
+  }
 });
 
 test('WebView2 first attempts and retries share one bundled native installer', () => {

@@ -1,5 +1,6 @@
 import type { AppManifest } from '../types.js';
 import chromeInstaller from 'virtual:bms-chrome-installer';
+import { wingetBootstrap } from './winget.js';
 import { psQuote, utf8Base64, utf8FileBase64 } from './powershell.js';
 
 export function generateInstallBlock(app: AppManifest): string {
@@ -17,11 +18,23 @@ export function generateInstallBlock(app: AppManifest): string {
     return 'Invoke-BmsCommand -Code ' + source + ' -Phase ' + psQuote(phase) + ' -TimeoutSeconds ' + timeout;
   };
 
+  // Run Microsoft's Sandbox bootstrap in the existing bounded worker, not
+  // as a script downloaded from the live site. Ready requires a working CLI.
+  if (app.id === 'winget') return command(wingetBootstrap, 'Installing WinGet', 900) + ' -ChildReportsProgress';
+
   // Export the exact reviewed architecture-aware script with the Sandbox.
   // This prevents a saved runner from silently loading a different site version.
   if (app.id === 'google-chrome' && app.install.type === 'script') {
-    lines.push('[IO.File]::WriteAllBytes(' + psQuote(downloadPath) +
-      ', [Convert]::FromBase64String(' + psQuote(utf8FileBase64(chromeInstaller)) + '))');
+    // ASCII scripts can be embedded literally. This preserves the reviewed
+    // source and UTF-8 BOM while allowing gzip to compress shared PowerShell
+    // syntax instead of an opaque nested base64 payload.
+    if (/^[\x09\x0a\x0d\x20-\x7e]*$/.test(chromeInstaller)) {
+      lines.push('[IO.File]::WriteAllText(' + psQuote(downloadPath) +
+        ', ' + psQuote(chromeInstaller) + ', [Text.Encoding]::UTF8)');
+    } else {
+      lines.push('[IO.File]::WriteAllBytes(' + psQuote(downloadPath) +
+        ', [Convert]::FromBase64String(' + psQuote(utf8FileBase64(chromeInstaller)) + '))');
+    }
   } else if (app.install.type === 'zip' && app.install.arm64Url && app.install.arm64FileName) {
     // Native ZIP selection at runtime; the same block is used for Retry.
     const armPath = 'C:\\SandboxToolbox\\Downloads\\' + app.install.arm64FileName;
