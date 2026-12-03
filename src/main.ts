@@ -18,7 +18,6 @@ const profiles = Object.values(profileModules).sort((a, b) => a.name.localeCompa
 const catalog = appCatalog;
 
 let profile = configurationStore.getProfile();
-const isPro = document.documentElement.dataset.bmsVariant === 'pro';
 let advancedMode = true;
 let activeTab: 'summary' | 'wsb' | 'powershell' = 'summary';
 let draggedAppId: string | null = null;
@@ -153,7 +152,7 @@ function render() {
     <header class="topbar playground-topbar">
       <a class="brand" href="#playground" aria-label="Windows Sandbox Builder home">
         <span class="brand-mark sand-logo">🏖️</span>
-        <span><strong>Windows Sandbox Builder</strong><small>${isPro ? 'Professional workspace' : 'Build a Windows playground worth playing in.'}</small></span>
+        <span><strong>Windows Sandbox Builder</strong><small>Build a Windows playground worth playing in.</small></span>
       </a>
       <div class="topbar-actions">
         <div class="mode-switch" role="group" aria-label="Builder mode">
@@ -165,25 +164,6 @@ function render() {
     </header>
 
     <main id="playground" class="playground-shell">
-      ${isPro ? `
-      <section class="pro-hero" aria-label="Professional workspace">
-        <div class="pro-hero-copy">
-          <div class="pro-eyebrow"><span class="pro-edition">PRO</span><span>EXPERIMENTAL WORKSPACE</span></div>
-          <h1>Build your Windows Sandbox.</h1>
-          <p>Configure disposable test environments. Select software, define isolation settings, inspect the generated scripts and export a ready-to-use Windows Sandbox.</p>
-          <div class="pro-hero-actions"><button class="hero-primary" data-scroll-to="builder-zone">Configure sandbox <span aria-hidden="true">↓</span></button><a href="/">Classic builder <span aria-hidden="true">↗</span></a></div>
-        </div>
-        <div class="pro-overview">
-          <div class="pro-overview-header"><span>CONFIGURATION OVERVIEW</span><span class="pro-local"><i></i> Local generation</span></div>
-          <div class="pro-overview-metrics">
-            <div><span>Selected tools</span><strong>${profile.apps.length.toString().padStart(2, '0')}</strong></div>
-            <div><span>Dependencies</span><strong>${dependencyApps.length.toString().padStart(2, '0')}</strong></div>
-            <div><span>Memory</span><strong>${(profile.sandbox.memoryMB ?? 8192) / 1024}<small> GB</small></strong></div>
-          </div>
-          <div class="pro-overview-footer"><span>Windows Sandbox · x64 / ARM64</span><span>WSB + PowerShell</span></div>
-        </div>
-      </section>
-      ` : `
       <section class="hero-playground">
         <div class="hero-copy">
           <span class="hero-kicker">PICK · DROP · BUILD · PLAY</span>
@@ -208,14 +188,13 @@ function render() {
           </div>
         </div>
       </section>
-      `}
 
       <section class="preset-strip">
-        <div class="strip-copy"><span>${isPro ? 'TEMPLATES' : 'CHOOSE A STARTING POINT'}</span><strong>${isPro ? 'Configuration presets' : 'Pick a preset, then make it yours.'}</strong></div>
+        <div class="strip-copy"><span>CHOOSE A STARTING POINT</span><strong>Pick a preset, then make it yours.</strong></div>
         <div class="preset-pills">
           ${profiles.map((item, index) => `
             <button class="preset-pill color-${(index % 4) + 1} ${item.id === profile.id ? 'selected' : ''}" data-profile="${item.id}">
-              <span aria-hidden="true">${isPro ? String(index + 1).padStart(2, '0') : item.id === 'sandbox-elite' ? '✨' : index === 0 ? '🌱' : '🧱'}</span>
+              <span>${item.id === 'sandbox-elite' ? '✨' : index === 0 ? '🌱' : '🧱'}</span>
               <strong>${item.name}</strong>
               <small>${item.apps.length} tools</small>
             </button>`).join('')}
@@ -226,7 +205,7 @@ function render() {
         <aside class="toybox-card">
           <div class="play-section-title">
             <span class="step-bubble">1</span>
-            <div><span class="mini-kicker">${isPro ? 'SOFTWARE' : 'THE TOY BOX'}</span><h2>${isPro ? 'Tool catalog' : 'Pick your tools'}</h2><p>${isPro ? 'Search and add tools to the configuration.' : 'Drag them into your sandbox — or just tap one.'}</p></div>
+            <div><span class="mini-kicker">THE TOY BOX</span><h2>Pick your tools</h2><p>Drag them into your sandbox — or just tap one.</p></div>
           </div>
           <div class="toybox-search-wrap"><span aria-hidden="true">⌕</span><input id="tool-search" aria-label="Find a tool" placeholder="Find a tool..." autocomplete="off" value="${escapeHtml(searchQuery)}"></div>
           <div class="toybox-categories">
@@ -244,16 +223,16 @@ function render() {
         <section class="sandbox-stage-card">
           <div class="play-section-title">
             <span class="step-bubble coral">2</span>
-            <div><span class="mini-kicker">${isPro ? 'CONFIGURATION' : 'MY SANDBOX'}</span><h2>${isPro ? 'Sandbox configuration' : 'Drop your tools here'}</h2><p>${isPro ? 'Manage selected software and isolation settings.' : 'This is your disposable Windows playground.'}</p></div>
+            <div><span class="mini-kicker">MY SANDBOX</span><h2>Drop your tools here</h2><p>This is your disposable Windows playground.</p></div>
           </div>
 
           <div id="sandbox-dropzone" class="sandbox-dropzone ${profile.apps.length ? 'has-tools' : 'empty'}">
             <div class="sand-texture"></div>
             ${profile.apps.length === 0 ? `
               <div class="empty-sandbox">
-                <div class="empty-bucket" aria-hidden="true">${isPro ? '＋' : '🪣'}</div>
-                <strong>${isPro ? 'No tools selected' : 'Your sandbox is waiting.'}</strong>
-                <span>${isPro ? 'Add tools from the catalog to get started.' : 'Drag in a few tools and make some sandcastles.'}</span>
+                <div class="empty-bucket">🪣</div>
+                <strong>Your sandbox is waiting.</strong>
+                <span>Drag in a few tools and make some sandcastles.</span>
               </div>` : `
               <div class="sandbox-tools">
                 ${profile.apps.map((id, index) => {
@@ -271,9 +250,9 @@ function render() {
           ${dependencyApps.length ? `<div class="dependency-shelf"><span>🧩 We quietly added:</span>${dependencyApps.map((app) => `<span class="dependency-chip">${app.name}</span>`).join('')}</div>` : ''}
 
           <div class="quick-settings">
-            <label class="quick-card"><span class="quick-icon">🧠</span><span><strong>Memory</strong><small>${isPro ? 'Allocated RAM' : 'Room to play'}</small></span><select id="memory">${[...new Set([4096, 6144, 8192, 12288, 16384, profile.sandbox.memoryMB ?? 8192])].sort((a, b) => a - b).map((value) => `<option value="${value}" ${value === (profile.sandbox.memoryMB ?? 8192) ? 'selected' : ''}>${value % 1024 === 0 ? `${value / 1024} GB` : `${value} MB`}</option>`).join('')}</select></label>
+            <label class="quick-card"><span class="quick-icon">🧠</span><span><strong>Memory</strong><small>Room to play</small></span><select id="memory">${[...new Set([4096, 6144, 8192, 12288, 16384, profile.sandbox.memoryMB ?? 8192])].sort((a, b) => a - b).map((value) => `<option value="${value}" ${value === (profile.sandbox.memoryMB ?? 8192) ? 'selected' : ''}>${value % 1024 === 0 ? `${value / 1024} GB` : `${value} MB`}</option>`).join('')}</select></label>
             ${[
-              ['networking', '🌐', 'Networking', isPro ? 'Required for provisioning' : 'Let it explore the web'],
+              ['networking', '🌐', 'Networking', 'Let it explore the web'],
               ['clipboard', '📋', 'Clipboard', 'Copy & paste with the host'],
             ].map(([key, icon, title, description]) => `<label class="quick-card toggle-setting"><span class="quick-icon">${icon}</span><span><strong>${title}</strong><small>${description}</small></span><input type="checkbox" data-setting="${key}" ${(profile.sandbox as Record<string, unknown>)[key] !== false ? 'checked' : ''}><span class="switch"></span></label>`).join('')}
           </div>
@@ -296,18 +275,18 @@ function render() {
         <aside class="build-card">
           <div class="play-section-title compact-title">
             <span class="step-bubble mint">3</span>
-            <div><span class="mini-kicker">${isPro ? 'EXPORT' : 'PACK IT UP'}</span><h2>${isPro ? 'Build summary' : 'Ready to play?'}</h2></div>
+            <div><span class="mini-kicker">PACK IT UP</span><h2>Ready to play?</h2></div>
           </div>
           <div class="sandbox-name"><span>Current build</span><strong>${escapeHtml(profile.name)}</strong><p>${escapeHtml(profile.description ?? 'A custom Windows Sandbox playground.')}</p></div>
           <div class="build-stats">
-            <div><span>${isPro ? 'Tools' : '🧸 Tools'}</span><strong>${selectedApps.length}</strong></div>
-            <div><span>${isPro ? 'Dependencies' : '🧩 Dependencies'}</span><strong>${dependencyApps.length}</strong></div>
-            <div><span>${isPro ? 'Memory' : '🧠 Memory'}</span><strong>${(profile.sandbox.memoryMB ?? 4096) / 1024} GB</strong></div>
-            <div><span>${isPro ? 'Network' : '🌐 Network'}</span><strong>${boolText(profile.sandbox.networking)}</strong></div>
+            <div><span>🧸 Tools</span><strong>${selectedApps.length}</strong></div>
+            <div><span>🧩 Dependencies</span><strong>${dependencyApps.length}</strong></div>
+            <div><span>🧠 Memory</span><strong>${(profile.sandbox.memoryMB ?? 4096) / 1024} GB</strong></div>
+            <div><span>🌐 Network</span><strong>${boolText(profile.sandbox.networking)}</strong></div>
           </div>
-          <div class="ready-card"><span>✓</span><div><strong>${isPro ? 'Configuration ready' : 'Your sandbox is ready to play.'}</strong><small>No backend. No account. Built locally in your browser.</small></div></div>
-          <button id="download-wsb" class="big-play-button">${isPro ? 'Download .WSB' : '🏖️ Build my .WSB'}</button>
-          <button id="download-bundle" class="bundle-play-button">${isPro ? 'Download full bundle' : '📦 Take the whole bundle'}</button>
+          <div class="ready-card"><span>✓</span><div><strong>Your sandbox is ready to play.</strong><small>No backend. No account. Built locally in your browser.</small></div></div>
+          <button id="download-wsb" class="big-play-button">🏖️ Build my .WSB</button>
+          <button id="download-bundle" class="bundle-play-button">📦 Take the whole bundle</button>
           <small class="bundle-note">Includes the .wsb, runner.ps1 and configuration.json.</small>
         </aside>
       </section>
@@ -315,7 +294,7 @@ function render() {
       <section class="review-playground">
         <div class="play-section-title">
           <span class="step-bubble violet">4</span>
-          <div><span class="mini-kicker">${isPro ? 'REVIEW' : 'PEEK UNDER THE HOOD'}</span><h2>${isPro ? 'Review generated files' : 'What’s in your sandbox?'}</h2><p>Curious builders can inspect everything before launch.</p></div>
+          <div><span class="mini-kicker">PEEK UNDER THE HOOD</span><h2>What’s in your sandbox?</h2><p>Curious builders can inspect everything before launch.</p></div>
         </div>
         <div class="tabs playful-tabs">
           <button data-tab="summary" class="${activeTab === 'summary' ? 'active' : ''}">Quick look</button>

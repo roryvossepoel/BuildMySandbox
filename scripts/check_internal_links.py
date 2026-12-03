@@ -57,7 +57,7 @@ def main() -> int:
 
     # Only public entry pages are checked. Vite may emit imported HTML snippets
     # under dist/assets/; those are implementation artifacts, not navigable pages.
-    html_files = sorted([*DIST.glob("*.html"), *DIST.glob("pro/index.html")])
+    html_files = sorted(DIST.glob("*.html"))
     if not html_files:
         raise SystemExit("No HTML files found in dist/.")
 

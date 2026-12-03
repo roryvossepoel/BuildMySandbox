@@ -178,36 +178,3 @@ test('packaging additions appear alphabetically and runtimes stay dependency-onl
   await expect(page.locator('[data-app-remove="dependencies"]')).toHaveCount(1);
   await expect(page.locator('[data-app-remove="vcredist-x64"]')).toHaveCount(0);
 });
-
-test('Pro is a separate experimental design with the same functional exports', async ({ page }) => {
-  await page.goto('/');
-  const classicTools = await page.locator('[data-app-add]').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-app-add')));
-  await page.locator('[data-app-add="winget"]').click();
-  const classicDownload = page.waitForEvent('download');
-  await page.locator('#download-wsb').click();
-  const classicWsb = await downloadedBytes(await classicDownload);
-  await page.goto('/pro/');
-  await expect(page).toHaveTitle('Build My Sandbox Pro — Experimental workspace');
-  await expect(page.locator('.pro-hero')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Tool catalog', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Sandbox configuration', exact: true })).toBeVisible();
-  await expect(page.locator('[data-app-remove]')).toHaveCount(0);
-  expect(await page.locator('[data-app-add]').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-app-add')))).toEqual(classicTools);
-  await expect(page.locator('.wsb-product-nav a[href="/"]')).toBeAttached();
-  await expect(page.locator('.wsb-product-nav a[href="/faq.html"]')).toHaveCount(1);
-  await page.locator('[data-app-add="winget"]').click();
-  const proDownload = page.waitForEvent('download');
-  await page.locator('#download-wsb').click();
-  expect(await downloadedBytes(await proDownload)).toEqual(classicWsb);
-  await page.locator('[data-app-add="scoop"]').click();
-  expect((await exportSetup(page)).profile.apps).toEqual(['winget', 'scoop']);
-  for (const width of [1440, 390]) {
-    await page.setViewportSize({ width, height: 900 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
-  }
-  await page.goto('/');
-  await expect(page.locator('.pro-hero')).toHaveCount(0);
-  await expect(page.locator('[data-app-remove]')).toHaveCount(0);
-  await page.locator('[data-card-restore]').click();
-  expect((await exportSetup(page)).profile.apps).toEqual(['winget']);
-});

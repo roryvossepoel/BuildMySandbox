@@ -1,8 +1,6 @@
 import { MAX_CONFIGURATION_BYTES, serializeConfiguration } from './configuration.js';
 import { configurationStore } from './configuration-state.js';
 
-const isPro = document.documentElement.dataset.bmsVariant === 'pro';
-
 function exportConfiguration() {
   const blob = new Blob([serializeConfiguration(configurationStore.getProfile())], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -140,7 +138,7 @@ function ensureDependencyOnlyTools() {
   if (!shelf) return;
   if (!shelf.classList.contains('dependency-auto')) shelf.classList.add('dependency-auto');
   const label = shelf.querySelector<HTMLElement>('span:first-child');
-  const nextLabel = isPro ? 'Required dependencies:' : '🧩 Added automatically because a selected tool needs it:';
+  const nextLabel = '🧩 Added automatically because a selected tool needs it:';
   if (label && label.textContent !== nextLabel) label.textContent = nextLabel;
   shelf.querySelectorAll<HTMLElement>('.dependency-chip').forEach((chip) => {
     if (chip.getAttribute('title') !== 'Automatically included dependency') chip.setAttribute('title', 'Automatically included dependency');
@@ -160,8 +158,7 @@ function enhanceProductShell() {
     nav.className = 'wsb-product-nav';
     nav.setAttribute('aria-label', 'Product navigation');
     nav.innerHTML = `
-      ${isPro ? '<a href="/">Classic</a>' : ''}
-      <a href="${isPro ? '/faq.html' : './faq.html'}">FAQ</a>
+      <a href="./faq.html">FAQ</a>
       <a class="wsb-github-icon" href="https://github.com/roryvossepoel/build-my-sandbox" target="_blank" rel="noreferrer" aria-label="Build My Sandbox on GitHub" title="GitHub">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.22c-3.24.7-3.92-1.38-3.92-1.38-.53-1.35-1.3-1.71-1.3-1.71-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.79 2.73 1.27 3.4.97.1-.75.41-1.27.74-1.56-2.59-.29-5.31-1.29-5.31-5.75 0-1.27.45-2.31 1.2-3.12-.12-.3-.52-1.48.11-3.08 0 0 .98-.31 3.16 1.19A10.9 10.9 0 0 1 12 6c.98 0 1.96.13 2.88.38 2.18-1.5 3.16-1.19 3.16-1.19.63 1.6.23 2.78.11 3.08.75.81 1.2 1.85 1.2 3.12 0 4.47-2.73 5.45-5.33 5.74.42.36.79 1.08.79 2.18v3.24c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
       </a>

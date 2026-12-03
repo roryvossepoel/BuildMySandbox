@@ -1,25 +1,23 @@
 export {};
 
-const isPro = document.documentElement.dataset.bmsVariant === 'pro';
 const repositoryUrl = 'https://github.com/roryvossepoel/build-my-sandbox';
 
 function applyBrand() {
-  document.title = isPro ? 'Build My Sandbox Pro — Experimental workspace' : 'Build My Sandbox — Windows Sandbox Builder';
+  document.title = 'Build My Sandbox — Windows Sandbox Builder';
 
   const headerMark = document.querySelector<HTMLElement>('.playground-topbar .sand-logo');
-  if (headerMark && !headerMark.querySelector('img, .pro-brand-mark')) {
-    headerMark.innerHTML = isPro ? '<span class="pro-brand-mark" aria-hidden="true">BMS</span>' : '<img src="./favicon.svg" alt="" aria-hidden="true" />';
+  if (headerMark && !headerMark.querySelector('img')) {
+    headerMark.innerHTML = '<img src="./favicon.svg" alt="" aria-hidden="true" />';
   }
 
   const headerTitle = document.querySelector<HTMLElement>('.playground-topbar .brand strong');
-  const name = isPro ? 'Build My Sandbox Pro' : 'Build My Sandbox';
-  if (headerTitle && headerTitle.textContent !== name) headerTitle.textContent = name;
+  if (headerTitle && headerTitle.textContent !== 'Build My Sandbox') headerTitle.textContent = 'Build My Sandbox';
 
   const homeLink = document.querySelector<HTMLAnchorElement>('.playground-topbar .brand');
   if (homeLink && homeLink.dataset.homeBound !== 'true') {
     homeLink.dataset.homeBound = 'true';
-    homeLink.href = isPro ? '/pro/' : './';
-    homeLink.setAttribute('aria-label', isPro ? 'Build My Sandbox Pro home' : 'Build My Sandbox home');
+    homeLink.href = './';
+    homeLink.setAttribute('aria-label', 'Build My Sandbox home');
     homeLink.addEventListener('click', (event) => {
       event.preventDefault();
       if (window.location.hash) {
@@ -52,7 +50,7 @@ function applyBrand() {
   });
 
   const footerTitle = document.querySelector<HTMLElement>('.wsb-footer-brand strong');
-  if (footerTitle && footerTitle.textContent !== name) footerTitle.textContent = name;
+  if (footerTitle && footerTitle.textContent !== 'Build My Sandbox') footerTitle.textContent = 'Build My Sandbox';
 
   const footerCopyright = [...document.querySelectorAll<HTMLElement>('.wsb-footer-bottom span')]
     .find((item) => item.textContent?.includes('© 2026'));
