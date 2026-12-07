@@ -53,8 +53,8 @@ Dependencies remain visible, too. For example, CMTrace Open brings in **Microsof
 | --- | --- |
 | Browsers | Google Chrome, Mozilla Firefox |
 | Editors and shells | Notepad++, PowerShell 7, Visual Studio Code |
-| Logs and diagnostics | CMTrace Classic, CMTrace Open, Dependencies, Process Explorer, Process Monitor, RegistryChangesView, Sigcheck |
-| Packaging and utilities | 7-Zip, HashMyFiles, IconsExtract, InstalledAppView, InstalledPackagesView, lessmsi, Orca MSI Editor, PsExec, Regshot, UninstallView, WinMerge |
+| Logs and diagnostics | Autoruns, CMTrace Classic, CMTrace Open, Dependencies, FullEventLogView, Process Explorer, Process Monitor, RegistryChangesView, Sigcheck, TaskSchedulerView |
+| Packaging and utilities | 7-Zip, Detect It Easy, Everything, HashMyFiles, IconsExtract, InstalledAppView, InstalledPackagesView, lessmsi, Orca MSI Editor, PsExec, RegScanner, Regshot, UninstallView, WinDirStat, WinMerge |
 | Package managers | WinGet, Chocolatey, Scoop, UniGetUI |
 | Dependencies | Microsoft Edge WebView2 Runtime, Microsoft Visual C++ Runtime (x64) |
 

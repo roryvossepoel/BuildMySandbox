@@ -52,12 +52,16 @@ test('pinned GitHub versions match both the release tag and the installer asset'
     const path = url.pathname;
     const release = path.match(/\/releases\/download\/([^/]+)\/([^/]+)$/);
     assert.ok(release, `${app.id}: pinned GitHub release asset expected`);
-    assert.equal(release[1].replace(/^v/, ''), metadata.version, `${app.id}: release tag disagrees with metadata`);
+    const tag = decodeURIComponent(release[1]);
+    assert.equal(tag.replace(/^(release\/)?v/, ''), metadata.version, `${app.id}: release tag disagrees with metadata`);
     assert.equal(decodeURIComponent(release[2]), app.install.fileName, `${app.id}: downloaded filename mismatch`);
     const assetVersion = app.id === '7zip' ? metadata.version.replaceAll('.', '') : metadata.version;
     if (app.id === 'dependencies') {
       // Upstream puts the version in the release tag, not in this asset name.
       assert.equal(app.install.fileName, 'Dependencies_x64_Release_.without.peview.exe.zip');
+    } else if (app.id === 'windirstat') {
+      assert.equal(tag, 'release/v' + metadata.version);
+      assert.equal(app.install.fileName, 'WinDirStat.zip');
     } else if (app.id === 'unigetui') {
       // Upstream uses fixed architecture-specific archive names; the tag pins the version.
       assert.equal(app.install.fileName, 'UniGetUI.x64.zip');

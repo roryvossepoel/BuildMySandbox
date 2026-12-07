@@ -1,0 +1,49 @@
+{
+  "$schema": "../schemas/app.schema.json",
+  "id": "everything",
+  "name": "Everything",
+  "description": "Find files and folders by name instantly inside the Sandbox.",
+  "publisher": "voidtools",
+  "homepage": "https://www.voidtools.com/",
+  "category": "utilities",
+  "architectures": [
+    "x64",
+    "arm64"
+  ],
+  "packageMetadata": {
+    "versionPolicy": "pinned",
+    "version": "1.4.1.1032",
+    "channel": "stable",
+    "packageArchitecture": "auto",
+    "architectureNote": "Stable native x64 and ARM64 portable ZIPs. On ARM64 the original EverythingARM64.exe is copied unchanged to Everything.exe for the Toolbox.",
+    "sourceNote": "Official vendor download; permissive MIT-style license and bundled notices. No automatic service installation or shell integration.",
+    "lastVerifiedDate": "2026-12-07"
+  },
+  "dependencies": [],
+  "install": {
+    "type": "zip",
+    "url": "https://www.voidtools.com/Everything-1.4.1.1032.x64.zip",
+    "fileName": "Everything-1.4.1.1032.x64.zip",
+    "extractTo": "C:\\SandboxToolbox\\Tools\\Everything",
+    "arm64Url": "https://www.voidtools.com/Everything-1.4.1.1032.ARM64.zip",
+    "arm64FileName": "Everything-1.4.1.1032.ARM64.zip",
+    "postInstall": [
+      "try { $arch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() } catch { $arch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE } }; if ($arch -notin @('ARM64','X64','AMD64')) { throw 'Unsupported native architecture.' }; if ($arch -eq 'ARM64') { $root = 'C:\\SandboxToolbox\\Tools\\Everything'; Copy-Item -LiteralPath (Join-Path $root 'EverythingARM64.exe') -Destination (Join-Path $root 'Everything.exe') -Force }"
+    ]
+  },
+  "detection": {
+    "type": "file",
+    "value": "C:\\SandboxToolbox\\Tools\\Everything\\Everything.exe"
+  },
+  "actions": [
+    {
+      "name": "Everything",
+      "type": "app",
+      "path": "C:\\SandboxToolbox\\Tools\\Everything\\Everything.exe",
+      "uiLabel": "Start"
+    }
+  ],
+  "ui": {
+    "recommended": false
+  }
+}

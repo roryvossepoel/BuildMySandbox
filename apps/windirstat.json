@@ -1,0 +1,47 @@
+{
+  "$schema": "../schemas/app.schema.json",
+  "id": "windirstat",
+  "name": "WinDirStat",
+  "description": "Analyze disk usage and visualize large files and directories.",
+  "publisher": "WinDirStat",
+  "homepage": "https://windirstat.net/",
+  "category": "utilities",
+  "architectures": [
+    "x64",
+    "arm64"
+  ],
+  "packageMetadata": {
+    "versionPolicy": "pinned",
+    "version": "2.9.3",
+    "channel": "stable",
+    "packageArchitecture": "auto",
+    "architectureNote": "The official multi-architecture ZIP is extracted intact. The native x64 or ARM64 WinDirStat.exe and its accompanying files are copied into a common launch directory.",
+    "sourceNote": "GPL; official release ZIP downloaded directly. Original archive contents and notices are retained.",
+    "lastVerifiedDate": "2026-12-07"
+  },
+  "dependencies": [],
+  "install": {
+    "type": "zip",
+    "url": "https://github.com/windirstat/windirstat/releases/download/release%2Fv2.9.3/WinDirStat.zip",
+    "fileName": "WinDirStat.zip",
+    "extractTo": "C:\\SandboxToolbox\\Tools\\WinDirStat",
+    "postInstall": [
+      "try { $arch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() } catch { $arch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE } }; if ($arch -notin @('ARM64','X64','AMD64')) { throw 'Unsupported native architecture.' }; $root = 'C:\\SandboxToolbox\\Tools\\WinDirStat'; $native = if ($arch -eq 'ARM64') { 'arm64' } else { 'x64' }; $source = Join-Path $root $native; if (-not (Test-Path -LiteralPath (Join-Path $source 'WinDirStat.exe') -PathType Leaf)) { throw 'Native WinDirStat executable is missing.' }; Copy-Item -LiteralPath $source -Destination (Join-Path $root 'Native') -Recurse -Force"
+    ]
+  },
+  "detection": {
+    "type": "file",
+    "value": "C:\\SandboxToolbox\\Tools\\WinDirStat\\Native\\WinDirStat.exe"
+  },
+  "actions": [
+    {
+      "name": "WinDirStat",
+      "type": "app",
+      "path": "C:\\SandboxToolbox\\Tools\\WinDirStat\\Native\\WinDirStat.exe",
+      "uiLabel": "Start"
+    }
+  ],
+  "ui": {
+    "recommended": false
+  }
+}

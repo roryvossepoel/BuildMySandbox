@@ -178,3 +178,17 @@ test('packaging additions appear alphabetically and runtimes stay dependency-onl
   await expect(page.locator('[data-app-remove="dependencies"]')).toHaveCount(1);
   await expect(page.locator('[data-app-remove="vcredist-x64"]')).toHaveCount(0);
 });
+
+test('seven new portable tools are selectable and the 20-tool limit remains in place', async ({ page }) => {
+  await page.goto('/');
+  const ids = ['detect-it-easy','windirstat','regscanner','fulleventlogview','taskschedulerview','autoruns','everything'];
+  for (const id of ids) await expect(page.locator('[data-app-add="' + id + '"]')).toHaveCount(1);
+  await page.locator('#tool-search').fill('everything');
+  await page.locator('[data-app-add="everything"]').click();
+  await expect(page.locator('[data-app-remove="everything"]')).toHaveCount(1);
+  await expect(page.locator('.bms-tool-limit-status')).toContainText('1 / 20 tools');
+  const download = page.waitForEvent('download');
+  await page.locator('#download-wsb').click();
+  const xml = (await downloadedBytes(await download)).toString('utf8');
+  expect(xml).toContain('<LogonCommand>');
+});

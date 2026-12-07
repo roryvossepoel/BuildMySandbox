@@ -576,3 +576,9 @@ body {
   .advanced-heading > small { max-width: none; text-align: left; }
   .summary-grid { grid-template-columns: 1fr 1fr; }
 }
+
+/* An oversized build must remain editable; never offer an invalid WSB. */
+.ready-card.bms-build-limit { background: #fff3e5; border: 1px solid #e8c89d; }
+.ready-card.bms-build-limit > span { background: #9c632b; color: #fff; }
+.ready-card.bms-build-limit strong, .ready-card.bms-build-limit small, .bms-build-limit-message { color: #835423; }
+.big-play-button:disabled, .bundle-play-button:disabled { opacity: .48; cursor: not-allowed; transform: none; box-shadow: none; }
