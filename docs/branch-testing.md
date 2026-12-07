@@ -161,3 +161,19 @@ Use `06-package-managers.wsb` on x64 and ARM64, or the `-dns-appcontrol` variant
 Install only packages you have reviewed and are permitted to use. The managers' open-source licenses do not grant rights to the software they download. Confirm x64/ARM64 behavior and report failed tool messages and provisioning logs. Keep the existing security defaults; optional workarounds are not automatic.
 
 Sources: [Chocolatey setup](https://docs.chocolatey.org/en-us/choco/setup/), [community repository usage](https://docs.chocolatey.org/en-us/community-repository/community-packages-disclaimer/), [Scoop installer](https://github.com/ScoopInstaller/Install), [UniGetUI portable mode](https://github.com/Devolutions/UniGetUI/blob/v2026.3.6/docs/PORTABLE.md).
+
+## Diagnostic tools trial (dev/diagnostic-tools)
+
+Use `08-diagnostic-tools.wsb` on x64 and ARM64, or the `-dns-appcontrol` variant if both optional fixes are required inside the guest. The seven tools and the shared Visual C++ runtime should finish Ready. Close and recreate the disposable guest between architecture tests.
+
+- Detect It Easy: open a known EXE (e.g. notepad.exe) for static inspection; verify signature database and file-type display.
+- WinDirStat: scan C: and verify the treemap.
+- RegScanner: search a known key/value. On ARM64 validate native registry-view coverage under emulation.
+- FullEventLogView: display local Windows event logs and export a small filtered result.
+- TaskSchedulerView: display local scheduled tasks without changing their state.
+- Autoruns: start the native build and review the Sysinternals EULA if prompted; inspect autostarts without modifying them.
+- Everything: launch the native stable portable version and search for a known file. If prompted about NTFS indexing permissions, choose how to proceed in the guest; the bootstrap does not install a service or enable shell integration.
+
+For ARM64 confirm native executable architecture for Everything, WinDirStat, Detect It Easy and Autoruns. The three NirSoft utilities use x64 emulation. Report any missing modules or failed actions. These are source-reviewed configurations, not completed Windows tests.
+
+The selectable limit remains 20. The full catalog is still generated for PowerShell syntax validation; WSB budget regression now checks costly legal selections, sorted windows and deterministic randomized combinations (not exhaustive). The generator still rejects every actual command at or above 31,000 characters, and the UI disables invalid exports until the setup is reduced.

@@ -1,0 +1,43 @@
+{
+  "$schema": "../schemas/app.schema.json",
+  "id": "fulleventlogview",
+  "name": "FullEventLogView",
+  "description": "Filter, inspect and export Windows event logs and saved EVTX files.",
+  "publisher": "NirSoft",
+  "homepage": "https://www.nirsoft.net/utils/full_event_log_view.html",
+  "category": "troubleshooting",
+  "architectures": [
+    "x64",
+    "arm64"
+  ],
+  "packageMetadata": {
+    "versionPolicy": "evergreen",
+    "channel": "stable",
+    "packageArchitecture": "x64",
+    "architectureNote": "x64 executable; Windows on ARM uses x64 emulation. Native registry and system-data coverage must be validated in ARM64 Sandbox.",
+    "sourceNote": "Official unmodified freeware archive; direct download in the Sandbox, not redistributed. Redistribution as part of a commercial product is not permitted.",
+    "lastVerifiedDate": "2026-12-07"
+  },
+  "dependencies": [],
+  "install": {
+    "type": "zip",
+    "url": "https://www.nirsoft.net/utils/fulleventlogview-x64.zip",
+    "fileName": "fulleventlogview-x64.zip",
+    "extractTo": "C:\\SandboxToolbox\\Tools\\FullEventLogView"
+  },
+  "detection": {
+    "type": "file",
+    "value": "C:\\SandboxToolbox\\Tools\\FullEventLogView\\FullEventLogView.exe"
+  },
+  "actions": [
+    {
+      "name": "FullEventLogView",
+      "type": "app",
+      "path": "C:\\SandboxToolbox\\Tools\\FullEventLogView\\FullEventLogView.exe",
+      "uiLabel": "Start"
+    }
+  ],
+  "ui": {
+    "recommended": false
+  }
+}

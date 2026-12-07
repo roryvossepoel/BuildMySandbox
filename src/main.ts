@@ -37,8 +37,11 @@ function resolvedApps() {
 function artifactSet() {
   const selectedApps = resolvedApps();
   const runner = generateRunner(selectedApps, profile.features ?? {});
-  const wsb = generateWsb(profile, runner);
-  return { selectedApps, runner, wsb };
+  try {
+    return { selectedApps, runner, wsb: generateWsb(profile, runner), error: '' };
+  } catch (error) {
+    return { selectedApps, runner, wsb: '', error: error instanceof Error ? error.message : 'The Sandbox configuration could not be generated.' };
+  }
 }
 
 function downloadBlob(content: BlobPart, fileName: string, type: string) {
@@ -52,7 +55,8 @@ function downloadBlob(content: BlobPart, fileName: string, type: string) {
 }
 
 async function downloadBundle() {
-  const { runner, wsb, selectedApps } = artifactSet();
+  const { runner, wsb, selectedApps, error } = artifactSet();
+  if (error || !wsb) return;
   const base = safeName(profile.name);
   const zip = new JSZip();
   zip.file(`${base}.wsb`, wsb);
@@ -141,7 +145,7 @@ function render() {
   const focus = captureFocus();
   const currentToybox = root.querySelector<HTMLElement>('.toybox-categories');
   const toyboxScroll = currentToybox ? { top: currentToybox.scrollTop, left: currentToybox.scrollLeft } : null;
-  const { selectedApps, runner, wsb } = artifactSet();
+  const { selectedApps, runner, wsb, error } = artifactSet();
   const dependencyApps = selectedApps.filter((app) => !profile.apps.includes(app.id));
 
   root.innerHTML = `
@@ -284,9 +288,9 @@ function render() {
             <div><span>🧠 Memory</span><strong>${(profile.sandbox.memoryMB ?? 4096) / 1024} GB</strong></div>
             <div><span>🌐 Network</span><strong>${boolText(profile.sandbox.networking)}</strong></div>
           </div>
-          <div class="ready-card"><span>✓</span><div><strong>Your sandbox is ready to play.</strong><small>No backend. No account. Built locally in your browser.</small></div></div>
-          <button id="download-wsb" class="big-play-button">🏖️ Build my .WSB</button>
-          <button id="download-bundle" class="bundle-play-button">📦 Take the whole bundle</button>
+          ${error ? `<div class="ready-card bms-build-limit" role="alert"><span>!</span><div><strong>Sandbox cannot be exported yet.</strong><small>${escapeHtml(error)}</small></div></div>` : `<div class="ready-card"><span>✓</span><div><strong>Your sandbox is ready to play.</strong><small>No backend. No account. Built locally in your browser.</small></div></div>`}
+          <button id="download-wsb" class="big-play-button" ${error ? 'disabled' : ''}>🏖️ Build my .WSB</button>
+          <button id="download-bundle" class="bundle-play-button" ${error ? 'disabled' : ''}>📦 Take the whole bundle</button>
           <small class="bundle-note">Includes the .wsb, runner.ps1 and configuration.json.</small>
         </aside>
       </section>
@@ -302,7 +306,7 @@ function render() {
           <button data-tab="powershell" class="${activeTab === 'powershell' ? 'active' : ''}">PowerShell</button>
         </div>
         <div class="preview-panel playful-preview">
-          ${activeTab === 'summary' ? summaryMarkup(selectedApps) : `<pre><code>${escapeHtml(activeTab === 'wsb' ? wsb : runner)}</code></pre>`}
+          ${activeTab === 'summary' ? summaryMarkup(selectedApps) : activeTab === 'wsb' && error ? `<p role="alert" class="bms-build-limit-message">${escapeHtml(error)}</p>` : `<pre><code>${escapeHtml(activeTab === 'wsb' ? wsb : runner)}</code></pre>`}
         </div>
       </section>
     </main>
@@ -421,7 +425,8 @@ function wireEvents() {
   });
 
   document.querySelector<HTMLButtonElement>('#download-wsb')?.addEventListener('click', () => {
-    const { wsb } = artifactSet();
+    const { wsb, error } = artifactSet();
+    if (error || !wsb) return;
     downloadBlob(wsb, `${safeName(profile.name)}.wsb`, 'application/xml;charset=utf-8');
   });
 

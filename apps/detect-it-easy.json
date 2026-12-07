@@ -1,0 +1,48 @@
+{
+  "$schema": "../schemas/app.schema.json",
+  "id": "detect-it-easy",
+  "name": "Detect It Easy",
+  "description": "Identify file formats, installer types, compilers and packers without executing the inspected file.",
+  "publisher": "horsicq",
+  "homepage": "https://github.com/horsicq/DIE-engine",
+  "category": "packaging",
+  "architectures": [
+    "x64",
+    "arm64"
+  ],
+  "packageMetadata": {
+    "versionPolicy": "pinned",
+    "version": "4.0.0",
+    "channel": "stable",
+    "packageArchitecture": "auto",
+    "architectureNote": "Selects the upstream x64 or native ARM64 portable Qt 6 archive; shares the existing Visual C++ runtime.",
+    "sourceNote": "MIT project; official release archives and bundled component notices retained. No vendor files are redistributed.",
+    "lastVerifiedDate": "2026-12-07"
+  },
+  "dependencies": [
+    "vcredist-x64"
+  ],
+  "install": {
+    "type": "zip",
+    "url": "https://github.com/horsicq/DIE-engine/releases/download/4.0.0/die_win64_qt6_4.0.0.zip",
+    "fileName": "die_win64_qt6_4.0.0.zip",
+    "extractTo": "C:\\SandboxToolbox\\Tools\\DetectItEasy",
+    "arm64Url": "https://github.com/horsicq/DIE-engine/releases/download/4.0.0/die_winarm64_qt6_4.0.0.zip",
+    "arm64FileName": "die_winarm64_qt6_4.0.0.zip"
+  },
+  "detection": {
+    "type": "file",
+    "value": "C:\\SandboxToolbox\\Tools\\DetectItEasy\\die.exe"
+  },
+  "actions": [
+    {
+      "name": "Detect It Easy",
+      "type": "app",
+      "path": "C:\\SandboxToolbox\\Tools\\DetectItEasy\\die.exe",
+      "uiLabel": "Start"
+    }
+  ],
+  "ui": {
+    "recommended": false
+  }
+}

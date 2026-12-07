@@ -5,7 +5,8 @@ import type { AppManifest, SandboxProfile } from '../src/types.js';
 import { generateProvisioningArtifacts } from '../src/generator/runner.js';
 import { generateWsb } from '../src/generator/wsb.js';
 import { resolveAppDependencies } from '../src/generator/dependencies.js';
-import { serializeConfiguration } from '../src/configuration.js';
+import { serializeConfiguration, MAX_SELECTED_TOOLS } from '../src/configuration.js';
+import { catalogStressSelections } from './catalog-stress.js';
 import { psQuote } from '../src/generator/powershell.js';
 
 const apps: AppManifest[] = [];
@@ -48,6 +49,7 @@ const syntaxProfiles = [
   profileFor('empty', []),
   profileFor('single-cmtrace', ['cmtrace-open']),
   fullProfile,
+  profileFor('large-legal-build', catalogStressSelections(apps)[0], fullProfile.features),
 ];
 const defaultManualProfiles = [
   profileFor('01-browsers', ['google-chrome', 'firefox']),
@@ -56,6 +58,7 @@ const defaultManualProfiles = [
   profileFor('05-winget', ['winget']),
   profileFor('06-package-managers', ['winget', 'chocolatey', 'scoop', 'unigetui']),
   profileFor('07-scoop', ['scoop']),
+  profileFor('08-diagnostic-tools', ['detect-it-easy', 'windirstat', 'regscanner', 'fulleventlogview', 'taskschedulerview', 'autoruns', 'everything']),
   profileFor('04-packaging-tools', ["installedappview","installedpackagesview","lessmsi","dependencies","winmerge","registrychangesview","hashmyfiles"], { mapHostDownloads: true }),
 ];
 // Let manual testers copy commands and logs between the host and Sandbox.
@@ -94,6 +97,9 @@ for (const profile of [...syntaxProfiles, ...manualProfiles]) {
   for (const [id, script] of Object.entries(artifacts.retryScripts)) {
     await writeFile(path.join(syntaxFolder, 'retry', `${id}.ps1`), '\uFEFF' + script, 'utf8');
   }
+  // Keep full-catalog PowerShell syntax coverage, even when the catalog is
+  // larger than the selectable tool limit. Only export legal WSB selections.
+  if (profile.apps.length > MAX_SELECTED_TOOLS) continue;
   const wsb = generateWsb(profile, artifacts.runner);
   await writeFile(path.join(syntaxFolder, `${profile.id}.wsb`), wsb, 'utf8');
   if (manualProfiles.includes(profile)) {

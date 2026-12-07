@@ -1,0 +1,46 @@
+{
+  "$schema": "../schemas/app.schema.json",
+  "id": "autoruns",
+  "name": "Autoruns",
+  "description": "Inspect applications, services and extensions configured to start automatically.",
+  "publisher": "Microsoft Sysinternals",
+  "homepage": "https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns",
+  "category": "troubleshooting",
+  "architectures": [
+    "x64",
+    "arm64"
+  ],
+  "packageMetadata": {
+    "versionPolicy": "evergreen",
+    "channel": "stable",
+    "packageArchitecture": "auto",
+    "architectureNote": "Uses Autoruns64.exe on x64 or Autoruns64a.exe on ARM64, copied unchanged to AutorunsNative.exe for the Toolbox.",
+    "sourceNote": "Official Sysinternals archive; Microsoft license terms apply. No automatic EULA acceptance or redistribution.",
+    "lastVerifiedDate": "2026-12-07"
+  },
+  "dependencies": [],
+  "install": {
+    "type": "zip",
+    "url": "https://download.sysinternals.com/files/Autoruns.zip",
+    "fileName": "Autoruns.zip",
+    "extractTo": "C:\\SandboxToolbox\\Tools\\Autoruns",
+    "postInstall": [
+      "try { $arch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() } catch { $arch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE } }; if ($arch -notin @('ARM64','X64','AMD64')) { throw 'Unsupported native architecture.' }; $root = 'C:\\SandboxToolbox\\Tools\\Autoruns'; $file = if ($arch -eq 'ARM64') { 'Autoruns64a.exe' } else { 'Autoruns64.exe' }; Copy-Item -LiteralPath (Join-Path $root $file) -Destination (Join-Path $root 'AutorunsNative.exe') -Force"
+    ]
+  },
+  "detection": {
+    "type": "file",
+    "value": "C:\\SandboxToolbox\\Tools\\Autoruns\\AutorunsNative.exe"
+  },
+  "actions": [
+    {
+      "name": "Autoruns",
+      "type": "app",
+      "path": "C:\\SandboxToolbox\\Tools\\Autoruns\\AutorunsNative.exe",
+      "uiLabel": "Start"
+    }
+  ],
+  "ui": {
+    "recommended": false
+  }
+}
