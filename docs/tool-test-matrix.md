@@ -51,6 +51,22 @@ Run each tool separately first.
 | ⬜ | Visual Studio Code | `apps/vscode.json` | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
 | ⬜ | WebView2 Runtime | `apps/webview2.json` | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
 
+## Diagnostic tools — practical validation (2026-12-07)
+
+The maintainer confirmed that all seven additions in PR #8 work in Windows Sandbox on both architectures after publication. These are reported overall practical results, not individually recorded subtest logs. The architecture column describes the configured binary, not a separately measured process architecture.
+
+| Tool | x64 | ARM64 | ARM64 package |
+|---|---|---|---|
+| Autoruns | ✅ | ✅ | Native |
+| Detect It Easy | ✅ | ✅ | Native |
+| Everything | ✅ | ✅ | Native |
+| FullEventLogView | ✅ | ✅ | x64 emulation |
+| RegScanner | ✅ | ✅ | x64 emulation |
+| TaskSchedulerView | ✅ | ✅ | x64 emulation |
+| WinDirStat | ✅ | ✅ | Native |
+
+Automated validation on main passed. See [PR #8](https://github.com/roryvossepoel/BuildMySandbox/pull/8) and the [diagnostic tools review](diagnostic-tools-review.md).
+
 ## What to capture when a tool fails
 
 For a failed test, record at least:

@@ -14,4 +14,4 @@ Reviewed 2026-12-07. Direct downloads only; no binaries are embedded, hosted or 
 
 NirSoft's terms forbid sale or distribution as part of a commercial product. Microsoft restricts publishing Sysinternals software for others to copy. The free MIT-licensed builder links to official sources and downloads inside the user's guest. If the project distribution or commercial terms change, review again. Everything uses the stable portable archive and does not automatically add a service or context-menu handler. No additional runtime types have been introduced.
 
-Upstream release pages and package layout metadata have been reviewed. Actual download/extraction, application launch and functionality still require testing in real Windows Sandbox on both architectures. See the [branch testing guide](branch-testing.md).
+Upstream release pages and package layout metadata have been reviewed. On 2026-12-07 the maintainer confirmed that all seven tools work in Windows Sandbox on both x64 and ARM64 after publication. This records the reported overall practical result; separate per-feature logs were not supplied. See the [branch testing guide](branch-testing.md).
