@@ -144,6 +144,9 @@ test('search, scroll and keyboard focus survive builder actions and tool dialogs
 });
 
 test('new details and save controls fit ultrawide and narrow layouts', async ({ page }) => {
+  const manifest = JSON.parse(await readFile(new URL('../../apps/powershell7.json', import.meta.url), 'utf8'));
+  expect(manifest.packageMetadata.versionPolicy).toBe('pinned');
+  expect(manifest.packageMetadata.version).toMatch(/^\d+\.\d+\.\d+$/);
   for (const width of [2560, 390]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto('/');
@@ -152,7 +155,7 @@ test('new details and save controls fit ultrawide and narrow layouts', async ({ 
     expect(overflow).toBeLessThanOrEqual(1);
     await page.getByRole('button', { name: 'Show details for PowerShell 7' }).click();
     const dialog = page.getByRole('dialog');
-    await expect(dialog).toContainText('Pinned · 7.6.10');
+    await expect(dialog).toContainText(`Pinned · ${manifest.packageMetadata.version}`);
     await expect(dialog).toContainText('LTS');
     const bounds = await dialog.boundingBox();
     expect(bounds).not.toBeNull();
