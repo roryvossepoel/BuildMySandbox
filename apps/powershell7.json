@@ -9,16 +9,16 @@
   "architectures": ["x64"],
   "packageMetadata": {
     "versionPolicy": "pinned",
-    "version": "7.6.10",
+    "version": "7.6.11",
     "channel": "lts",
     "packageArchitecture": "x64",
-    "lastVerifiedDate": "2026-11-29"
+    "lastVerifiedDate": "2026-12-14"
   },
   "dependencies": [],
   "install": {
     "type": "msi",
-    "url": "https://github.com/PowerShell/PowerShell/releases/download/v7.6.10/PowerShell-7.6.10-win-x64.msi",
-    "fileName": "PowerShell-7.6.10-win-x64.msi",
+    "url": "https://github.com/PowerShell/PowerShell/releases/download/v7.6.11/PowerShell-7.6.11-win-x64.msi",
+    "fileName": "PowerShell-7.6.11-win-x64.msi",
     "silentArgs": "/qn /norestart"
   },
   "detection": {

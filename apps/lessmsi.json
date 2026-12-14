@@ -12,18 +12,18 @@
   ],
   "packageMetadata": {
     "versionPolicy": "pinned",
-    "version": "2.12.9",
+    "version": "2.12.10",
     "channel": "stable",
     "packageArchitecture": "x86",
     "architectureNote": "32-bit .NET Framework 4.8 application; x86 emulation on ARM64. Uses Windows' included .NET Framework.",
     "sourceNote": "MIT; official release ZIP with all files preserved.",
-    "lastVerifiedDate": "2026-12-02"
+    "lastVerifiedDate": "2026-12-14"
   },
   "dependencies": [],
   "install": {
     "type": "zip",
-    "url": "https://github.com/activescott/lessmsi/releases/download/v2.12.9/lessmsi-v2.12.9.zip",
-    "fileName": "lessmsi-v2.12.9.zip",
+    "url": "https://github.com/activescott/lessmsi/releases/download/v2.12.10/lessmsi-v2.12.10.zip",
+    "fileName": "lessmsi-v2.12.10.zip",
     "extractTo": "C:\\SandboxToolbox\\Tools\\lessmsi"
   },
   "detection": {

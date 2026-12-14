@@ -12,12 +12,12 @@
   ],
   "packageMetadata": {
     "versionPolicy": "pinned",
-    "version": "2026.3.6",
+    "version": "2027.1.0",
     "channel": "stable",
     "packageArchitecture": "auto",
     "architectureNote": "Native self-contained x64 or ARM64 portable ZIP selected at runtime.",
     "sourceNote": "MIT-licensed upstream distribution. Package managers remain independent selections; their sources and packages have separate terms.",
-    "lastVerifiedDate": "2026-12-02"
+    "lastVerifiedDate": "2026-12-14"
   },
   "dependencies": [
     "vcredist-x64",
@@ -25,9 +25,9 @@
   ],
   "install": {
     "type": "zip",
-    "url": "https://github.com/Devolutions/UniGetUI/releases/download/v2026.3.6/UniGetUI.x64.zip",
+    "url": "https://github.com/Devolutions/UniGetUI/releases/download/v2027.1.0/UniGetUI.x64.zip",
     "fileName": "UniGetUI.x64.zip",
-    "arm64Url": "https://github.com/Devolutions/UniGetUI/releases/download/v2026.3.6/UniGetUI.arm64.zip",
+    "arm64Url": "https://github.com/Devolutions/UniGetUI/releases/download/v2027.1.0/UniGetUI.arm64.zip",
     "arm64FileName": "UniGetUI.arm64.zip",
     "extractTo": "C:\\SandboxToolbox\\Tools\\UniGetUI"
   },
