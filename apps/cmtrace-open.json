@@ -8,15 +8,17 @@
   "category": "troubleshooting",
   "architectures": ["x64"],
   "packageMetadata": {
-    "versionPolicy": "evergreen",
+    "versionPolicy": "pinned",
+    "version": "1.6.4",
     "channel": "stable",
     "packageArchitecture": "x64",
-    "lastVerifiedDate": "2026-11-29"
+    "sourceNote": "Official full portable Windows x64 release asset on GitHub; the vendor shortlink now opens a download chooser instead of delivering an executable.",
+    "lastVerifiedDate": "2026-12-21"
   },
   "dependencies": ["webview2"],
   "install": {
     "type": "portable",
-    "url": "https://win.cmtrace.net",
+    "url": "https://github.com/adamgell/cmtraceopen/releases/download/v1.6.4/CMTrace-Open_1.6.4_x64.exe",
     "fileName": "CMTraceOpen.exe",
     "extractTo": "C:\\SandboxToolbox\\Tools\\CMTraceOpen"
   },

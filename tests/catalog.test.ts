@@ -54,7 +54,20 @@ test('pinned GitHub versions match both the release tag and the installer asset'
     assert.ok(release, `${app.id}: pinned GitHub release asset expected`);
     const tag = decodeURIComponent(release[1]);
     assert.equal(tag.replace(/^(release\/)?v/, ''), metadata.version, `${app.id}: release tag disagrees with metadata`);
-    assert.equal(decodeURIComponent(release[2]), app.install.fileName, `${app.id}: downloaded filename mismatch`);
+    const assetName = decodeURIComponent(release[2]);
+    // CMTrace Open deliberately renames its versioned portable binary to keep
+    // the existing detection and Toolbox launch paths stable across upgrades.
+    if (app.id === 'cmtrace-open') {
+      assert.equal(app.install.type, 'portable');
+      assert.equal(assetName, `CMTrace-Open_${metadata.version}_x64.exe`);
+      assert.equal(app.install.fileName, 'CMTraceOpen.exe');
+      assert.equal(app.detection.type, 'file');
+      const target = app.install.extractTo + '\\' + app.install.fileName;
+      assert.equal(app.detection.value, target);
+      assert.ok(app.actions?.some(action => action.type === 'app' && action.path === target));
+    } else {
+      assert.equal(assetName, app.install.fileName, `${app.id}: downloaded filename mismatch`);
+    }
     const assetVersion = app.id === '7zip' ? metadata.version.replaceAll('.', '') : metadata.version;
     if (app.id === 'dependencies') {
       // Upstream puts the version in the release tag, not in this asset name.
@@ -66,7 +79,7 @@ test('pinned GitHub versions match both the release tag and the installer asset'
       // Upstream uses fixed architecture-specific archive names; the tag pins the version.
       assert.equal(app.install.fileName, 'UniGetUI.x64.zip');
     } else {
-      assert.ok(app.install.fileName?.includes(assetVersion), `${app.id}: installer name disagrees with metadata`);
+      assert.ok(assetName.includes(assetVersion), `${app.id}: installer name disagrees with metadata`);
     }
     if (app.install.arm64Url) {
       const arm = new URL(app.install.arm64Url);
