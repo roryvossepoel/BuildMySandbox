@@ -1,0 +1,55 @@
+{
+  "$schema": "../schemas/app.schema.json",
+  "id": "winrust",
+  "name": "WinRust",
+  "description": "Open WinRust setup to choose a taskbar, Start menu and other desktop components. Some options replace the Windows shell.",
+  "publisher": "HuhDept",
+  "homepage": "https://github.com/HuhDept/WinRust",
+  "category": "windows",
+  "architectures": ["x64"],
+  "packageMetadata": {
+    "versionPolicy": "pinned",
+    "version": "0.8.8",
+    "channel": "stable",
+    "packageArchitecture": "x64",
+    "sourceNote": "The Toolbox verifies the unsigned launcher against the SHA-256 digest from GitHub Releases. Ready means the launcher is available. Open setup requires administrator rights.",
+    "lastVerifiedDate": "2026-12-22"
+  },
+  "dependencies": [],
+  "install": {
+    "type": "portable",
+    "url": "https://github.com/HuhDept/WinRust/releases/download/v0.8.8/WinRust.exe",
+    "fileName": "WinRust.exe",
+    "extractTo": "C:\\SandboxToolbox\\Tools\\WinRust",
+    "postInstall": [
+      "$launcher = 'C:\\SandboxToolbox\\Tools\\WinRust\\WinRust.exe'",
+      "$download = 'C:\\SandboxToolbox\\Downloads\\WinRust.exe'",
+      "try {",
+      "  $expected = '45120ae438ce2d620e1a6bbf9eaa1e5a56ac0c5d5a9952b6f7ede60fe8a7194c'",
+      "  if ((Get-FileHash -LiteralPath $launcher -Algorithm SHA256 -ErrorAction Stop).Hash -ne $expected) {",
+      "    throw 'WinRust SHA-256 mismatch. Download rejected.'",
+      "  }",
+      "} catch {",
+      "  Remove-Item -LiteralPath $launcher -Force -ErrorAction SilentlyContinue",
+      "  Write-BmsState -Status 'FAILED' -Message $_.Exception.Message -Force",
+      "  throw",
+      "} finally {",
+      "  Remove-Item -LiteralPath $download -Force -ErrorAction SilentlyContinue",
+      "}"
+    ]
+  },
+  "detection": {
+    "type": "file",
+    "value": "C:\\SandboxToolbox\\Tools\\WinRust\\WinRust.exe"
+  },
+  "actions": [
+    {
+      "name": "WinRust setup",
+      "type": "app",
+      "path": "C:\\SandboxToolbox\\Tools\\WinRust\\WinRust.exe",
+      "elevated": true,
+      "uiLabel": "Open setup"
+    }
+  ],
+  "ui": { "recommended": false }
+}

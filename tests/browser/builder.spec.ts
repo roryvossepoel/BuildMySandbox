@@ -182,6 +182,27 @@ test('packaging additions appear alphabetically and runtimes stay dependency-onl
   await expect(page.locator('[data-app-remove="vcredist-x64"]')).toHaveCount(0);
 });
 
+test('WinRust offers only setup and keeps both fixes optional', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#tool-search').fill('winrust');
+  await page.locator('[data-app-add="winrust"]').click();
+  await expect(page.locator('[data-app-remove="winrust"]')).toHaveCount(1);
+  for (const key of ['dnsRecovery', 'disableSmartAppControl']) {
+    const selector = `[data-bms-option="${key}"]`;
+    await expect(page.locator(selector)).not.toBeChecked();
+    await toggle(page, selector, true);
+  }
+  const download = page.waitForEvent('download');
+  await page.locator('#download-bundle').click();
+  const bundle = await JSZip.loadAsync(await downloadedBytes(await download));
+  const runner = await bundle.file('runner.ps1')!.async('string');
+  expect(runner).toContain("Invoke-BmsStep -Id 'fix-dns-recovery'");
+  expect(runner).toContain("Invoke-BmsStep -Id 'fix-app-control'");
+  expect(runner).toContain('WinRust.exe');
+  expect(runner).toContain('"uiLabel":"Open setup"');
+  expect(runner).not.toContain('Try 15 min');
+});
+
 test('seven new portable tools are selectable and the 20-tool limit remains in place', async ({ page }) => {
   await page.goto('/');
   const ids = ['detect-it-easy','windirstat','regscanner','fulleventlogview','taskschedulerview','autoruns','everything'];

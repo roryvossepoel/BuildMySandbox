@@ -65,6 +65,8 @@ const defaultManualProfiles = [
 for (const profile of defaultManualProfiles) {
   profile.sandbox.clipboard = true;
 }
+// Generate all three WinRust variants without enabling host sharing.
+defaultManualProfiles.push(profileFor('09-winrust', ['winrust']));
 const manualProfiles = defaultManualProfiles.flatMap((profile) => [
   profile,
   {

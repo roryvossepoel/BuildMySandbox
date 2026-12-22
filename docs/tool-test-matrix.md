@@ -50,6 +50,7 @@ Run each tool separately first.
 | ⬜ | UninstallView | `apps/uninstallview.json` | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
 | ⬜ | Visual Studio Code | `apps/vscode.json` | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
 | ⬜ | WebView2 Runtime | `apps/webview2.json` | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
+| ✅ | WinRust | `apps/winrust.json` | ✅ | ✅ | ✅ | None | Launcher only | Tested on 2026-12-22 with DNS recovery and the App Control performance fix. The x64 launcher opens through **Open setup**. Individual shell components were outside the test scope. |
 
 ## Diagnostic tools — practical validation (2026-12-07)
 

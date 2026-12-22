@@ -32,6 +32,32 @@ test('single-action tools and dependency-only runtimes keep their action data an
   assert.doesNotMatch(artifacts.runner, /Launchers\\CMTrace|Programs\\Build My Sandbox\\CMTrace/);
 });
 
+test('WinRust verifies the staged launcher and only offers Open setup', () => {
+  const tool = app('winrust');
+  const { ui, retryScripts, runner } = generateProvisioningArtifacts([tool]);
+  const retry = retryScripts.winrust;
+  const target = 'C:\\SandboxToolbox\\Tools\\WinRust\\WinRust.exe';
+  assert.equal(tool.install.type, 'portable');
+  assert.deepEqual(tool.detection, { type: 'file', value: target });
+  assert.deepEqual(tool.architectures, ['x64']);
+  assert.equal(tool.ui?.recommended, false);
+  assert.ok(runner.includes("& 'C:\\SandboxToolbox\\Retry\\winrust.ps1'"));
+  assert.ok(retry.includes(tool.install.url));
+  assert.ok(retry.includes("$launcher = ''" + target + "''"));
+  assert.match(retry, /\$expected = ''[a-f0-9]{64}''/i);
+  const copy = retry.indexOf('Copy-Item');
+  const check = retry.indexOf('Get-FileHash -LiteralPath $launcher -Algorithm SHA256');
+  const detect = retry.indexOf('Test-Path -LiteralPath');
+  assert.ok(copy >= 0 && copy < check && check < detect);
+  assert.match(retry, /\.Hash -ne \$expected\) \{\s+throw ''WinRust SHA-256 mismatch/);
+  assert.match(retry, /catch \{\s+Remove-Item -LiteralPath \$launcher[\s\S]*?Write-BmsState -Status ''FAILED''[^\n]*\n\s+throw/);
+  assert.doesNotMatch(retry, /Start-Process|Invoke-BmsProcess|--yes|try 15/i);
+  const actions = actionsFromUi(ui).WinRust;
+  assert.deepEqual(actions, [
+    { name: 'WinRust setup', type: 'app', path: target, elevated: true, uiLabel: 'Open setup' },
+  ]);
+});
+
 test('PowerShell SYSTEM and PsExec actions survive dependency resolution and generation', () => {
   const catalog = new Map(['powershell7', 'pstools'].map(id => [id, app(id)]));
   const ids = resolveAppDependencies(['powershell7', 'pstools'], catalog);

@@ -40,6 +40,7 @@ The **Build My Sandbox Toolbox** opens while provisioning runs and shows each to
 | Action | Available when |
 | --- | --- |
 | **Start an app** | Its installation is ready and a launch action is defined |
+| **Open setup** | WinRust has downloaded and passed its SHA-256 check. Choose which desktop components to install inside the Sandbox. |
 | **Open a private browser window** | Chrome or Firefox is installed |
 | **PowerShell 7 as SYSTEM** | Both PowerShell 7 and PsExec are included in the build |
 | **Command Prompt or Windows PowerShell 5 as SYSTEM** | PsExec is included in the build |
@@ -52,7 +53,7 @@ Dependencies remain visible, too. For example, CMTrace Open brings in **Microsof
 | Area | Tools |
 | --- | --- |
 | Browsers | Google Chrome, Mozilla Firefox |
-| Editors and shells | Notepad++, PowerShell 7, Visual Studio Code |
+| Editors and shells | Notepad++, PowerShell 7, Visual Studio Code, WinRust (x64) |
 | Logs and diagnostics | Autoruns, CMTrace Classic, CMTrace Open, Dependencies, FullEventLogView, Process Explorer, Process Monitor, RegistryChangesView, Sigcheck, TaskSchedulerView |
 | Packaging and utilities | 7-Zip, Detect It Easy, Everything, HashMyFiles, IconsExtract, InstalledAppView, InstalledPackagesView, lessmsi, Orca MSI Editor, PsExec, RegScanner, Regshot, UninstallView, WinDirStat, WinMerge |
 | Package managers | WinGet, Chocolatey, Scoop, UniGetUI |

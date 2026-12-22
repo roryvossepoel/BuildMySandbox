@@ -78,6 +78,10 @@ test('pinned GitHub versions match both the release tag and the installer asset'
     } else if (app.id === 'unigetui') {
       // Upstream uses fixed architecture-specific archive names; the tag pins the version.
       assert.equal(app.install.fileName, 'UniGetUI.x64.zip');
+    } else if (app.id === 'winrust') {
+      assert.equal(tag, 'v' + metadata.version);
+      assert.equal(assetName, 'WinRust.exe');
+      assert.equal(url.origin + path, 'https://github.com/HuhDept/WinRust/releases/download/' + tag + '/WinRust.exe');
     } else {
       assert.ok(assetName.includes(assetVersion), `${app.id}: installer name disagrees with metadata`);
     }
