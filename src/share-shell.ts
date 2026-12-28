@@ -199,7 +199,7 @@ function ensureChangelogLink() {
   link.textContent = 'Changelog';
 
   const github = [...productColumn.querySelectorAll<HTMLAnchorElement>('a')]
-    .find((anchor) => anchor.href.includes('github.com/roryvossepoel/build-my-sandbox'));
+    .find((anchor) => anchor.href.includes('github.com/roryvossepoel/BuildMySandbox'));
   if (github) productColumn.insertBefore(link, github);
   else productColumn.appendChild(link);
 }

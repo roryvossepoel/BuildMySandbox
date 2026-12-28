@@ -1,5 +1,5 @@
-Contact: https://github.com/roryvossepoel/build-my-sandbox/issues/new
+Contact: https://github.com/roryvossepoel/BuildMySandbox/security/policy
 Canonical: https://buildmysandbox.com/.well-known/security.txt
-Policy: https://github.com/roryvossepoel/build-my-sandbox/blob/main/docs/security.md
+Policy: https://github.com/roryvossepoel/BuildMySandbox/blob/main/SECURITY.md
 Preferred-Languages: en
 Expires: 2027-09-09T00:00:00.000Z

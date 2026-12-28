@@ -1,7 +1,7 @@
 /* Flat Toy Box: categories remain metadata, but are not shown as UI sections. */
 .toybox-categories {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   align-content: start;
   /* The builder restores scroll explicitly; browser anchoring must not move it. */
@@ -40,7 +40,7 @@
 }
 
 .toybox-card .toy-card.in-sandbox .toy-copy small {
-  color: #8a8793;
+  color: var(--bms-text-muted);
 }
 
 .toybox-card .toy-card.in-sandbox .toy-add {

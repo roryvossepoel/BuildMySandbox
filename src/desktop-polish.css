@@ -99,7 +99,7 @@
   }
 
   .play-section-title p {
-    font-size: 14px;
+    font-size: var(--bms-name-size);
     line-height: 1.45;
   }
 
@@ -140,11 +140,6 @@
     border-radius: 13px;
   }
 
-  .toy-copy strong,
-  .sandbox-tool strong {
-    font-size: 14px;
-  }
-
   .sandbox-dropzone {
     min-height: 470px;
     padding: 18px;
@@ -157,7 +152,7 @@
   }
 
   .sandbox-tool {
-    grid-template-columns: 48px 1fr 28px;
+    grid-template-columns: 48px minmax(0, 1fr) 28px;
     gap: 10px;
     min-height: 70px;
     padding: 10px 12px;

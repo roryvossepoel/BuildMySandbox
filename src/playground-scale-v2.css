@@ -62,7 +62,7 @@
 }
 
 .toybox-search-wrap input {
-  font-size: 15px;
+  font-size: 1rem;
 }
 
 .toybox-categories {
@@ -101,13 +101,13 @@
 }
 
 .toy-copy strong {
-  font-size: 15px;
+  font-size: var(--bms-name-size);
   line-height: 1.25;
 }
 
 .toy-copy small {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: var(--bms-help-size);
   line-height: 1.35;
 }
 
@@ -129,7 +129,8 @@
 }
 
 .sandbox-tool {
-  grid-template-columns: 52px 1fr 30px;
+  grid-template-columns: 52px minmax(0, 1fr) 30px;
+  overflow-wrap: anywhere;
   gap: 12px;
   min-height: 76px;
   padding: 12px 13px;
@@ -137,13 +138,13 @@
 }
 
 .sandbox-tool strong {
-  font-size: 15px;
+  font-size: var(--bms-name-size);
   line-height: 1.25;
 }
 
 .sandbox-tool small {
   margin-top: 4px;
-  font-size: 11px;
+  font-size: var(--bms-help-size);
   line-height: 1.35;
 }
 

@@ -48,7 +48,7 @@
 .sandbox-name p {
   max-width: none;
   margin-top: 10px;
-  color: #737f91;
+  color: var(--bms-text-muted);
   font-size: 15px;
   line-height: 1.65;
 }
@@ -65,7 +65,7 @@
 }
 
 .build-stats span {
-  color: #68758a;
+  color: var(--bms-text-muted);
   font-size: 15px;
   line-height: 1.35;
 }
@@ -97,7 +97,7 @@
 
 .ready-card small {
   margin-top: 5px;
-  font-size: 12px;
+  font-size: var(--bms-help-size);
   line-height: 1.5;
 }
 
@@ -118,8 +118,8 @@
 .build-card .bundle-note {
   display: block;
   margin-top: 16px;
-  color: #8b8f98;
-  font-size: 12px;
+  color: var(--bms-text-muted);
+  font-size: var(--bms-help-size);
   line-height: 1.55;
 }
 

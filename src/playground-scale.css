@@ -139,7 +139,7 @@
 .empty-sandbox span {
   max-width: 360px;
   margin-top: 8px;
-  font-size: 13px;
+  font-size: var(--bms-help-size);
   line-height: 1.5;
 }
 
@@ -416,7 +416,7 @@
 }
 
 .playground-topbar .brand small {
-  font-size: 12px;
+  font-size: var(--bms-help-size);
 }
 
 @media (max-width: 1450px) {

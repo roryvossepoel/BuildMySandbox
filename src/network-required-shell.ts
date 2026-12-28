@@ -12,7 +12,6 @@ function enforceRequiredNetworking() {
     if (card) {
       card.classList.add('bms-required-setting');
       card.style.cursor = 'not-allowed';
-      card.style.opacity = '.55';
       card.setAttribute('title', 'Networking is required to download the selected tools.');
     }
 

@@ -70,6 +70,11 @@ async function downloadBundle() {
   downloadBlob(blob, `${base}-bundle.zip`, 'application/zip');
 }
 
+// Let long names wrap at word boundaries without changing search or accessible text.
+function toolName(name: string) {
+  return escapeHtml(name).replace(/([a-z])([A-Z])/g, '$1<wbr>$2');
+}
+
 function appInitials(name: string) {
   return name
     .split(/\s+/)
@@ -154,16 +159,16 @@ function render() {
     <div class="playground-decor decor-c"></div>
 
     <header class="topbar playground-topbar">
-      <a class="brand" href="#playground" aria-label="Windows Sandbox Builder home">
+      <a class="brand" href="#playground" aria-label="Build My Sandbox home">
         <span class="brand-mark sand-logo">🏖️</span>
-        <span><strong>Windows Sandbox Builder</strong><small>Build a Windows playground worth playing in.</small></span>
+        <span><strong>Build My Sandbox</strong><small>Build a Windows playground worth playing in.</small></span>
       </a>
       <div class="topbar-actions">
         <div class="mode-switch" role="group" aria-label="Builder mode">
           <button class="${advancedMode ? '' : 'active'}" data-mode="basic">Play mode</button>
           <button class="${advancedMode ? 'active' : ''}" data-mode="advanced">Advanced</button>
         </div>
-        <a class="github-link" href="https://github.com/roryvossepoel/windows-sandbox-builder" target="_blank" rel="noreferrer">GitHub ↗</a>
+        <a class="github-link" href="https://github.com/roryvossepoel/BuildMySandbox" target="_blank" rel="noreferrer">GitHub ↗</a>
       </div>
     </header>
 
@@ -217,7 +222,7 @@ function render() {
               const selected = profile.apps.includes(app.id);
               return `<button class="toy-card ${selected ? 'in-sandbox' : ''} toy-color-${(index % 5) + 1}" draggable="true" data-drag-app="${app.id}" data-app-add="${app.id}" data-search="${escapeHtml(`${app.name} ${app.publisher ?? ''} ${app.category}`.toLowerCase())}">
                 <span class="toy-icon">${appInitials(app.name)}</span>
-                <span class="toy-copy"><strong>${app.name}</strong><small>${app.publisher ?? app.category}</small></span>
+                <span class="toy-copy"><strong>${toolName(app.name)}</strong><small>${escapeHtml(app.publisher ?? app.category)}</small></span>
                 <span class="toy-add">${selected ? '✓' : '+'}</span>
               </button>`;
             }).join('')}
@@ -244,7 +249,7 @@ function render() {
                   if (!app) return '';
                   return `<article class="sandbox-tool tool-color-${(index % 5) + 1}" draggable="true">
                     <span class="sandbox-tool-icon">${appInitials(app.name)}</span>
-                    <span><strong>${app.name}</strong><small>${app.publisher ?? app.category}</small></span>
+                    <span><strong>${toolName(app.name)}</strong><small>${escapeHtml(app.publisher ?? app.category)}</small></span>
                     <button data-app-remove="${app.id}" aria-label="Remove ${escapeHtml(app.name)}">×</button>
                   </article>`;
                 }).join('')}
@@ -283,7 +288,7 @@ function render() {
           </div>
           <div class="sandbox-name"><span>Current build</span><strong>${escapeHtml(profile.name)}</strong><p>${escapeHtml(profile.description ?? 'A custom Windows Sandbox playground.')}</p></div>
           <div class="build-stats">
-            <div><span>🧸 Tools</span><strong>${selectedApps.length}</strong></div>
+            <div><span>🧸 Tools</span><strong>${profile.apps.length}</strong></div>
             <div><span>🧩 Dependencies</span><strong>${dependencyApps.length}</strong></div>
             <div><span>🧠 Memory</span><strong>${(profile.sandbox.memoryMB ?? 4096) / 1024} GB</strong></div>
             <div><span>🌐 Network</span><strong>${boolText(profile.sandbox.networking)}</strong></div>

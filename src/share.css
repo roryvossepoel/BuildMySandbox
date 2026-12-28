@@ -14,15 +14,15 @@
 
 .wsb-share-menu-heading{padding:8px 9px 11px}
 .wsb-share-menu-heading strong,.wsb-share-menu-heading span{display:block}
-.wsb-share-menu-heading strong{color:#344159;font-size:13px;line-height:1.35}
-.wsb-share-menu-heading span{margin-top:4px;color:#8a92a3;font-size:12px;line-height:1.5}
+.wsb-share-menu-heading strong{color:#344159;font-size:var(--bms-help-size);line-height:1.35}
+.wsb-share-menu-heading span{margin-top:4px;color:var(--bms-text-muted);font-size:var(--bms-help-size);line-height:1.5}
 
 .wsb-share-menu>button{display:grid!important;grid-template-columns:30px 1fr!important;gap:9px!important;align-items:center!important;justify-content:stretch!important;width:100%!important;min-height:42px!important;padding:7px 9px!important;border-radius:10px!important;text-align:left!important;color:#4e5c73!important}
 .wsb-share-icon{display:grid!important;place-items:center!important;width:30px!important;height:30px!important;border-radius:9px!important;background:#f6f3ed!important;color:#687287!important}
 .wsb-share-icon svg{display:block;width:16px;height:16px}
 .wsb-share-icon-stroke svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .wsb-share-icon-fill svg{fill:currentColor;stroke:none}
-.wsb-share-menu>button>strong{font-size:12px;font-weight:800}
+.wsb-share-menu>button>strong{font-size:var(--bms-help-size);font-weight:800}
 .wsb-share-menu>button:hover{background:#f7f5ff!important;color:#6558df!important}
 .wsb-share-menu>button:hover>.wsb-share-icon{background:#ede9ff!important;color:#6558df!important}
 .wsb-share-menu>button.copied{background:#effbf7!important;color:#34715f!important}
@@ -123,11 +123,11 @@
     min-height:40px!important;
     padding:0 11px!important;
     border-radius:10px!important;
-    font-size:13px!important;
+    font-size:var(--bms-help-size)!important;
   }
   .bms-mobile-menu-panel .active{background:#f4f1ff!important;color:#6558df!important}
   .bms-mobile-menu-panel .wsb-github-icon{width:100%!important;justify-content:flex-start!important;padding:0 11px!important}
-  .bms-mobile-menu-panel .wsb-github-icon::after{content:'GitHub';margin-left:9px;font-size:13px;font-weight:760}
+  .bms-mobile-menu-panel .wsb-github-icon::after{content:'GitHub';margin-left:9px;font-size:var(--bms-help-size);font-weight:760}
   .wsb-share{display:block!important}
   .wsb-share-toggle{width:100%!important}
   .wsb-share-menu{top:calc(100% + 4px)!important;right:0!important;left:auto!important;width:min(260px,calc(100vw - 32px))!important}

@@ -1,7 +1,5 @@
 export {};
 
-const repositoryUrl = 'https://github.com/roryvossepoel/build-my-sandbox';
-
 function applyBrand() {
   document.title = 'Build My Sandbox — Windows Sandbox Builder';
 
@@ -44,10 +42,6 @@ function applyBrand() {
       image.style.setProperty('border-radius', 'inherit');
     }
   }
-
-  document.querySelectorAll<HTMLAnchorElement>('a[href*="windows-sandbox-builder"], a[href*="build-my-sandbox"]').forEach((link) => {
-    if (link.href.includes('github.com/roryvossepoel/')) link.href = repositoryUrl;
-  });
 
   const footerTitle = document.querySelector<HTMLElement>('.wsb-footer-brand strong');
   if (footerTitle && footerTitle.textContent !== 'Build My Sandbox') footerTitle.textContent = 'Build My Sandbox';
