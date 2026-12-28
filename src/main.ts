@@ -179,7 +179,12 @@ function render() {
           <h1>Build your perfect<br><span>Windows Sandbox.</span></h1>
           <p>Choose a starting point, toss in your favorite tools and generate a disposable Windows playground in seconds.</p>
           <div class="hero-actions">
-            <button class="hero-primary" data-scroll-to="builder-zone">Start playing ↓</button>
+            <button class="hero-primary" data-scroll-to="builder-zone" aria-label="Start playing ↓">
+              <span>Start playing</span>
+              <svg width="1em" height="1em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 2v12m-5-5 5 5 5-5"/>
+              </svg>
+            </button>
             <button class="hero-secondary" data-profile-shortcut="sandbox-elite">Load Sandbox Elite ✨</button>
           </div>
         </div>
