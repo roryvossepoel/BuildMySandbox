@@ -1,15 +1,5 @@
 /* Readable but more compact playground scale pass */
 
-.playground-shell {
-  width: min(1920px, calc(100% - 24px));
-}
-
-.hero-playground {
-  min-height: 430px;
-  padding-top: 34px;
-  padding-bottom: 26px;
-}
-
 .builder-playground {
   grid-template-columns: minmax(400px, .95fr) minmax(730px, 1.58fr) minmax(350px, .84fr);
   gap: 20px;
@@ -27,19 +17,9 @@
   margin-bottom: 20px;
 }
 
-.play-section-title h2 {
-  font-size: 29px;
-  line-height: 1.08;
-}
-
 .play-section-title p {
   font-size: 15px;
   line-height: 1.5;
-}
-
-.mini-kicker {
-  font-size: 12px;
-  letter-spacing: .14em;
 }
 
 .step-bubble {
@@ -249,10 +229,6 @@
 
 .advanced-option small {
   font-size: 11px;
-}
-
-.build-card .play-section-title h2 {
-  font-size: 29px;
 }
 
 .sandbox-name {

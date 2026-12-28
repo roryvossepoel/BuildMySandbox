@@ -40,18 +40,20 @@
     </nav>
   </header>
 
-  <main class="change-shell">
-    <section class="change-hero">
-      <span>BUILD · TUNE · SHIP</span>
-      <h1>What changed?<br><em>The useful bits.</em></h1>
-      <p>A human-sized changelog for new tools, app updates and meaningful features. Tiny visual tweaks and every internal commit intentionally stay out of here.</p>
+  <main class="bms-page change-shell">
+    <section class="bms-hero">
+      <div class="bms-intro">
+        <span class="bms-eyebrow">BUILD · TUNE · SHIP</span>
+        <h1>What changed?<br><em>The useful bits.</em></h1>
+        <p>A human-sized changelog for new tools, app updates and meaningful features. Tiny visual tweaks and every internal commit intentionally stay out of here.</p>
+      </div>
     </section>
 
     <section class="change-list" aria-label="Build My Sandbox changelog">
       <article class="change-release latest">
         <aside class="change-date"><time datetime="2026-12-28">28 Dec 2026</time><span>Latest</span></aside>
         <div class="change-card">
-          <div class="change-heading"><span>BUILDER &amp; APP UPDATES</span><h2>Clearer tool details and updates for lessmsi and WinRust</h2></div>
+          <div class="change-heading"><span class="bms-eyebrow">BUILDER &amp; APP UPDATES</span><h2>Clearer tool details and updates for lessmsi and WinRust</h2></div>
           <div class="change-items">
             <div><b>🔎</b><p><strong>Easier to read on small screens</strong><span>Long tool names wrap before the info button. Larger, darker text makes versions, package architecture and Sandbox settings easier to read. The summary counts selected tools and dependencies separately.</span></p></div>
             <div><b>🔗</b><p><strong>Direct GitHub links</strong><span>Request a tool opens the request form. The license link opens the MIT license.</span></p></div>
@@ -68,7 +70,7 @@
       <article class="change-release">
         <aside class="change-date"><time datetime="2026-12-22">22 Dec 2026</time></aside>
         <div class="change-card">
-          <div class="change-heading"><span>NEW TOOL</span><h2>WinRust joins the Toy Box</h2></div>
+          <div class="change-heading"><span class="bms-eyebrow">NEW TOOL</span><h2>WinRust joins the Toy Box</h2></div>
           <div class="change-items">
             <div><b>🖥️</b><p><strong>WinRust 0.8.8 for x64</strong><span>Choose WinRust to explore a different taskbar, Start menu and file manager in Windows Sandbox. The Toolbox checks the download against its SHA-256 digest. Select <em>Open setup</em> to choose which components to install.</span></p></div>
           </div>
@@ -78,7 +80,7 @@
       <article class="change-release">
         <aside class="change-date"><time datetime="2026-12-21">21 Dec 2026</time></aside>
         <div class="change-card">
-          <div class="change-heading"><span>APP UPDATES + FIXES</span><h2>lessmsi updated and CMTrace Open download fixed</h2></div>
+          <div class="change-heading"><span class="bms-eyebrow">APP UPDATES + FIXES</span><h2>lessmsi updated and CMTrace Open download fixed</h2></div>
           <div class="change-items">
             <div><b>📦</b><p><strong>lessmsi 2.12.14</strong><span>Newly generated Sandboxes now use the latest stable lessmsi release.</span></p></div>
             <div><b>🛠️</b><p><strong>CMTrace Open 1.6.4</strong><span>The vendor shortlink now opens a download page. The Sandbox instead downloads the official full portable x64 executable directly from GitHub Releases. WebView2 remains included automatically.</span></p></div>
@@ -93,7 +95,7 @@
       <article class="change-release">
         <aside class="change-date"><time datetime="2026-12-14">14 Dec 2026</time></aside>
         <div class="change-card">
-          <div class="change-heading"><span>APP UPDATES</span><h2>Four tools refreshed</h2></div>
+          <div class="change-heading"><span class="bms-eyebrow">APP UPDATES</span><h2>Four tools refreshed</h2></div>
           <div class="change-items">
             <div><b>📦</b><p><strong>New stable app versions</strong><span>Newly generated Sandboxes now use PowerShell 7.6.11 (LTS), UniGetUI 2027.1.0, Chocolatey 2.8.0 and lessmsi 2.12.10. Existing installation methods and architecture support are unchanged.</span></p></div>
           </div>
@@ -107,7 +109,7 @@
       <article class="change-release">
         <aside class="change-date"><time datetime="2026-12-07">7 Dec 2026</time></aside>
         <div class="change-card">
-          <div class="change-heading"><span>DIAGNOSTICS + FILE ANALYSIS</span><h2>Seven more tools for your Sandbox</h2></div>
+          <div class="change-heading"><span class="bms-eyebrow">DIAGNOSTICS + FILE ANALYSIS</span><h2>Seven more tools for your Sandbox</h2></div>
           <div class="change-items">
             <div><b>🔎</b><p><strong>Everything added</strong><span>Find files and folders by name in seconds using the stable native x64 or ARM64 portable build. No service is installed automatically.</span></p></div>
             <div><b>📦</b><p><strong>Detect It Easy added</strong><span>Identify file formats, installer types, compilers and packers without running the inspected file. Native x64 and ARM64 archives share the existing Visual C++ runtime.</span></p></div>
@@ -124,7 +126,7 @@
       <article class="change-release">
         <aside class="change-date"><time datetime="2026-12-02">2 Dec 2026</time></aside>
         <div class="change-card">
-          <div class="change-heading"><span>PACKAGING + PACKAGE MANAGEMENT</span><h2>Eleven new tools for your Sandbox</h2></div>
+          <div class="change-heading"><span class="bms-eyebrow">PACKAGING + PACKAGE MANAGEMENT</span><h2>Eleven new tools for your Sandbox</h2></div>
           <div class="change-items">
             <div><b>📦</b><p><strong>Chocolatey added</strong><span>Enable the open-source Chocolatey CLI using the official MSI. Open a command prompt from the Toolbox to explore packages and sources. The public community repository is intended for individual testing, not organizational mass deployment.</span></p></div>
             <div><b>🛠️</b><p><strong>Scoop added</strong><span>Enable the user-scoped package manager for portable tools. The official bootstrap uses the Toolbox's .NET ZIP extractor to avoid PowerShell Archive module loading failures in Windows Sandbox.</span></p></div>
@@ -146,7 +148,7 @@
       <article class="change-release">
         <aside class="change-date"><time datetime="2026-12-01">1 Dec 2026</time></aside>
         <div class="change-card">
-          <div class="change-heading"><span>RELIABILITY + EVERYDAY USE</span><h2>A setup you can save, inspect and retry</h2></div>
+          <div class="change-heading"><span class="bms-eyebrow">RELIABILITY + EVERYDAY USE</span><h2>A setup you can save, inspect and retry</h2></div>
           <div class="change-items">
             <div><b>⚙️</b><p><strong>Sandbox settings carried into every export</strong><span>Audio, video, printer access and Protected Client are now explicitly included in generated WSB files. Shared folders and optional fixes travel with the configuration.</span></p></div>
             <div><b>💾</b><p><strong>One configuration format</strong><span>Configuration export and the full bundle now use the same format, with support for older exports. Restore last setup brings back a saved local setup only when you choose it.</span></p></div>
@@ -165,7 +167,7 @@
       <article class="change-release">
         <aside class="change-date"><time datetime="2026-11-29">29 Nov 2026</time></aside>
         <div class="change-card">
-          <div class="change-heading"><span>APP UPDATES + DOCUMENTATION</span><h2>Fresh tools and a refreshed project page</h2></div>
+          <div class="change-heading"><span class="bms-eyebrow">APP UPDATES + DOCUMENTATION</span><h2>Fresh tools and a refreshed project page</h2></div>
           <div class="change-items">
             <div><b>📦</b><p><strong>New stable app versions</strong><span>Newly generated Sandboxes now use 7-Zip 26.06, Notepad++ 8.9.9.1 and PowerShell 7.6.10. PowerShell stays on the 7.6 LTS line with the existing MSI installation and Toolbox actions.</span></p></div>
             <div><b>🔗</b><p><strong>Correct CMTrace Open project link</strong><span>Tool details now point to cmtraceopen.com. Its existing download link continues to deliver the current stable Windows release.</span></p></div>
@@ -182,7 +184,7 @@
       <article class="change-release">
         <aside class="change-date"><time datetime="2026-09-11">11 Sep 2026</time></aside>
         <div class="change-card">
-          <div class="change-heading"><span>V1.0.0 · FIRST PUBLIC RELEASE</span><h2>Build My Sandbox is ready to play</h2></div>
+          <div class="change-heading"><span class="bms-eyebrow">V1.0.0 · FIRST PUBLIC RELEASE</span><h2>Build My Sandbox is ready to play</h2></div>
           <div class="change-items">
             <div><b>🧰</b><p><strong>Toolbox workflow</strong><span>Provisioning now has a polished live Toolbox with Pending, Installing, Ready and Failed states, direct launch actions, readable failure feedback and per-tool Retry.</span></p></div>
             <div><b>🧬</b><p><strong>x64 + ARM64 awareness</strong><span>Architecture-specific packages can adapt automatically. Google Chrome now installs the native Enterprise MSI on both x64 and ARM64 Windows Sandbox hosts.</span></p></div>
@@ -196,7 +198,7 @@
       <article class="change-release">
         <aside class="change-date"><time datetime="2026-09-09">9 Sep 2026</time></aside>
         <div class="change-card">
-          <div class="change-heading"><span>FEATURES + APPS</span><h2>Safer builds, better inspection</h2></div>
+          <div class="change-heading"><span class="bms-eyebrow">FEATURES + APPS</span><h2>Safer builds, better inspection</h2></div>
           <div class="change-items">
             <div><b>🔎</b><p><strong>Tool details</strong><span>Each catalog item now exposes its publisher, download host, install method, architecture, dependencies and public manifest.</span></p></div>
             <div><b>🧸</b><p><strong>Tool limit</strong><span>Builds are capped at 20 selected tools, with a heads-up from 15 onward. Automatically added dependencies do not count toward the limit.</span></p></div>
@@ -214,7 +216,7 @@
       <article class="change-release">
         <aside class="change-date"><time datetime="2026-09-06">6 Sep 2026</time></aside>
         <div class="change-card">
-          <div class="change-heading"><span>TOOLBOX</span><h2>Tools became ready to use after provisioning</h2></div>
+          <div class="change-heading"><span class="bms-eyebrow">TOOLBOX</span><h2>Tools became ready to use after provisioning</h2></div>
           <div class="change-items compact">
             <div><b>🚀</b><p><strong>Launch actions</strong><span>Selected tools can create useful shortcuts and launch actions after provisioning, including admin variants and direct links to useful folders or logs.</span></p></div>
             <div><b>🧰</b><p><strong>Packaging fixes</strong><span>VS Code portable setup and Orca installation were hardened for a cleaner Sandbox experience.</span></p></div>
@@ -226,7 +228,7 @@
       <article class="change-release">
         <aside class="change-date"><time datetime="2026-09-05">5 Sep 2026</time></aside>
         <div class="change-card">
-          <div class="change-heading"><span>SANDBOX CAPABILITIES</span><h2>Host sharing, optional fixes and provisioning status</h2></div>
+          <div class="change-heading"><span class="bms-eyebrow">SANDBOX CAPABILITIES</span><h2>Host sharing, optional fixes and provisioning status</h2></div>
           <div class="change-items compact">
             <div><b>📂</b><p><strong>Host Downloads</strong><span>Your host Downloads folder can be mapped into Windows Sandbox as read-only, with write access as a separate opt-in.</span></p></div>
             <div><b>🩹</b><p><strong>Optional fixes</strong><span>DNS recovery and the App Control performance workaround became selectable only when a Sandbox needs them.</span></p></div>
@@ -239,7 +241,7 @@
       <article class="change-release">
         <aside class="change-date"><time datetime="2026-09-01">1 Sep 2026</time></aside>
         <div class="change-card">
-          <div class="change-heading"><span>BUILDER + CATALOG</span><h2>Save setups and grow the Toy Box</h2></div>
+          <div class="change-heading"><span class="bms-eyebrow">BUILDER + CATALOG</span><h2>Save setups and grow the Toy Box</h2></div>
           <div class="change-items compact">
             <div><b>💾</b><p><strong>Import & export</strong><span>Sandbox setups can be saved as a configuration file and loaded again later.</span></p></div>
             <div><b>➕</b><p><strong>Request a tool</strong><span>A GitHub-backed request flow makes it easy to suggest another tool for the catalog.</span></p></div>
@@ -252,7 +254,7 @@
       <article class="change-release origin">
         <aside class="change-date"><time datetime="2026-08-16">16 Aug 2026</time></aside>
         <div class="change-card">
-          <div class="change-heading"><span>PROJECT FOUNDATION</span><h2>The sandbox started filling with toys</h2></div>
+          <div class="change-heading"><span class="bms-eyebrow">PROJECT FOUNDATION</span><h2>The sandbox started filling with toys</h2></div>
           <div class="change-items compact">
             <div><b>🏖️</b><p><strong>First builder foundation</strong><span>Client-side WSB and PowerShell generation, app manifests and automatic dependency resolution formed the core of Build My Sandbox.</span></p></div>
             <div><b>🧩</b><p><strong>Initial tool catalog</strong><span>The first collection included Windows troubleshooting, packaging and developer utilities such as Process Explorer, PowerShell 7, VS Code, 7-Zip, Notepad++, CMTrace and more.</span></p></div>
@@ -262,7 +264,7 @@
     </section>
 
     <section class="change-github">
-      <div><span>FOLLOW THE PROJECT</span><h2>Development on GitHub.</h2><p>Browse the source, explore the commit history or contribute an improvement.</p></div>
+      <div><span class="bms-eyebrow">FOLLOW THE PROJECT</span><h2>Development on GitHub.</h2><p>Browse the source, explore the commit history or contribute an improvement.</p></div>
       <a href="https://github.com/roryvossepoel/BuildMySandbox" target="_blank" rel="noreferrer">Explore the project</a>
     </section>
   </main>

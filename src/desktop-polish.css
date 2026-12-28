@@ -1,39 +1,5 @@
 /* Desktop polish: reduce visual noise without shrinking readable text. */
 @media (min-width: 1000px) {
-  .playground-topbar {
-    min-height: 68px;
-    padding-left: max(20px, calc((100vw - 1820px) / 2 + 26px));
-    padding-right: max(20px, calc((100vw - 1820px) / 2 + 26px));
-  }
-
-  .playground-shell {
-    width: min(1820px, calc(100% - 24px));
-  }
-
-  .hero-playground {
-    min-height: 390px;
-    gap: 34px;
-    padding-top: 28px;
-    padding-bottom: 26px;
-  }
-
-  .hero-copy h1 {
-    margin: 8px 0 14px;
-    max-width: 700px;
-    font-size: clamp(44px, 4.6vw, 64px);
-    line-height: .98;
-  }
-
-  .hero-copy p {
-    max-width: 640px;
-    font-size: 16px;
-    line-height: 1.58;
-  }
-
-  .hero-actions {
-    margin-top: 20px;
-  }
-
   .hero-actions button {
     padding: 11px 16px;
     border-radius: 13px;
@@ -82,20 +48,9 @@
     box-shadow: 0 12px 30px rgba(70, 56, 34, .045);
   }
 
-  /* Match the sticky Pack it up card to the same visual top line as the other builder cards. */
-  .build-card {
-    top: 90px;
-  }
-
   .play-section-title {
     gap: 12px;
     margin-bottom: 16px;
-  }
-
-  .play-section-title h2,
-  .build-card .play-section-title h2 {
-    font-size: 24px;
-    line-height: 1.06;
   }
 
   .play-section-title p {

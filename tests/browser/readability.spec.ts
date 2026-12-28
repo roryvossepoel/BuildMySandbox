@@ -84,3 +84,74 @@ test('the build summary counts selected tools separately from automatic dependen
   await expect(stats.filter({ hasText: 'Dependencies' }).locator('strong')).toHaveText('1');
   await expect(page.locator('.dependency-chip')).toHaveText('Microsoft Edge WebView2 Runtime');
 });
+
+test('wide FAQ answers start below and align with their questions', async ({ page }) => {
+  await page.goto('/faq.html');
+  for (const width of [390, 1600]) {
+    await page.setViewportSize({ width, height: 900 });
+    const cards = page.locator('.faq-card-wide:not(.faq-toolbox-card)');
+    expect(await cards.count()).toBeGreaterThan(0);
+    for (const card of await cards.all()) {
+      const question = card.locator(':scope > div > h2');
+      const heading = await question.boundingBox();
+      const label = `${width}px · ${await question.innerText()}`;
+      expect(heading, label).not.toBeNull();
+      const answers = await card.locator(':scope > div > p').all();
+      expect(answers.length, label).toBeGreaterThan(0);
+      for (const answer of answers) {
+        const box = await answer.boundingBox();
+        expect(box, label).not.toBeNull();
+        expect(Math.abs(box!.x - heading!.x), label).toBeLessThanOrEqual(1);
+        expect(box!.y, label).toBeGreaterThanOrEqual(heading!.y + heading!.height - 1);
+      }
+    }
+  }
+});
+
+test('the builder, FAQ and changelog share header geometry and intro typography', async ({ page }) => {
+  async function layout(path: string) {
+    await page.goto(path);
+    return page.evaluate(async () => {
+      await document.fonts.ready;
+      const box = (selector: string) => {
+        const { x, y, width, height } = document.querySelector(selector)!.getBoundingClientRect();
+        return [x, y, width, height].map(Math.round);
+      };
+      const intro = (tag: string) => {
+        const selector = `.bms-intro > ${tag}`;
+        const { fontSize, fontWeight, lineHeight, letterSpacing } = getComputedStyle(document.querySelector(selector)!);
+        // Different title lengths can push the paragraph down on phones.
+        const [left, top, width] = box(selector);
+        return { left, width, top: tag === 'p' ? undefined : top, fontSize, fontWeight, lineHeight, letterSpacing };
+      };
+      const main = document.querySelector('main')!;
+      const { paddingLeft, paddingRight } = getComputedStyle(main);
+      return {
+        header: box('header'), navigation: box('.wsb-product-nav'),
+        contentWidth: Math.round(main.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)),
+        eyebrow: intro('span'), title: intro('h1'), description: intro('p'),
+      };
+    });
+  }
+
+  for (const width of [390, 1024, 1600]) {
+    await page.setViewportSize({ width, height: 900 });
+    const builder = await layout('/');
+    expect(await layout('/faq.html'), `FAQ at ${width}px`).toEqual(builder);
+    expect(await layout('/changelog.html'), `Changelog at ${width}px`).toEqual(builder);
+  }
+});
+
+test('Start playing leaves a 10px gap below the sticky header', async ({ page }) => {
+  for (const width of [390, 1600]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await page.getByRole('button', { name: /Start playing/ }).click();
+    const cards = width === 1600 ? '.toybox-card, .sandbox-stage-card, .build-card' : '.toybox-card';
+    await expect(page.locator(cards)).toHaveCount(width === 1600 ? 3 : 1);
+    await expect.poll(() => page.locator(cards).evaluateAll(elements => {
+      const bottom = document.querySelector('header')!.getBoundingClientRect().bottom;
+      return Math.max(...elements.map(card => Math.abs(card.getBoundingClientRect().top - bottom - 10)));
+    }), { message: `Card position at ${width}px` }).toBeLessThanOrEqual(1);
+  }
+});

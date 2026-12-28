@@ -31,25 +31,10 @@
 .wsb-share-divider{height:1px;margin:7px 5px;background:#eee7dc}
 
 @media(max-width:720px){
-  .playground-topbar,.bms-site-topbar{
-    align-items:center!important;
-    flex-direction:row!important;
-    justify-content:space-between!important;
-    gap:12px!important;
-    min-height:68px!important;
-    padding:10px 16px!important;
-  }
-
   .bms-site-brand,.playground-topbar .brand{
     min-width:0!important;
     max-width:calc(100% - 58px)!important;
     gap:11px!important;
-  }
-  .bms-site-brand img{
-    width:46px!important;
-    height:46px!important;
-    flex:0 0 46px!important;
-    border-radius:14px!important;
   }
   .bms-site-brand-copy,.playground-topbar .brand>span:last-child{min-width:0!important}
   .bms-site-brand strong,.playground-topbar .brand strong{

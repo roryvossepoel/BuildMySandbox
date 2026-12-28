@@ -5,31 +5,6 @@
   border-radius: 30px;
 }
 
-.build-card .play-section-title {
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.build-card .step-bubble {
-  flex-basis: 44px;
-  width: 44px;
-  height: 44px;
-  border-radius: 15px;
-  font-size: 16px;
-}
-
-.build-card .mini-kicker {
-  font-size: 12px;
-  letter-spacing: .16em;
-}
-
-.build-card .play-section-title h2 {
-  margin-top: 5px;
-  font-size: 34px;
-  line-height: 1.06;
-  letter-spacing: -.035em;
-}
-
 .sandbox-name {
   padding: 22px 0 24px;
 }
@@ -161,10 +136,6 @@
   .build-card {
     min-width: 340px;
     padding: 30px;
-  }
-
-  .build-card .play-section-title h2 {
-    font-size: 31px;
   }
 
   .sandbox-name strong {

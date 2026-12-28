@@ -158,10 +158,10 @@ function render() {
     <div class="playground-decor decor-b"></div>
     <div class="playground-decor decor-c"></div>
 
-    <header class="topbar playground-topbar">
-      <a class="brand" href="#playground" aria-label="Build My Sandbox home">
+    <header class="bms-site-topbar playground-topbar">
+      <a class="bms-site-brand brand" href="#playground" aria-label="Build My Sandbox home">
         <span class="brand-mark sand-logo">🏖️</span>
-        <span><strong>Build My Sandbox</strong><small>Build a Windows playground worth playing in.</small></span>
+        <span class="bms-site-brand-copy"><strong>Build My Sandbox</strong><small>Build a Windows playground worth playing in.</small></span>
       </a>
       <div class="topbar-actions">
         <div class="mode-switch" role="group" aria-label="Builder mode">
@@ -172,11 +172,11 @@ function render() {
       </div>
     </header>
 
-    <main id="playground" class="playground-shell">
-      <section class="hero-playground">
-        <div class="hero-copy">
-          <span class="hero-kicker">PICK · DROP · BUILD · PLAY</span>
-          <h1>Build your perfect<br><span>Windows Sandbox.</span></h1>
+    <main id="playground" class="bms-page playground-shell">
+      <section class="bms-hero hero-playground">
+        <div class="bms-intro">
+          <span class="bms-eyebrow">PICK · DROP · BUILD · PLAY</span>
+          <h1>Build your perfect<br><em>Windows Sandbox.</em></h1>
           <p>Choose a starting point, toss in your favorite tools and generate a disposable Windows playground in seconds.</p>
           <div class="hero-actions">
             <button class="hero-primary" data-scroll-to="builder-zone" aria-label="Start playing ↓">
@@ -219,7 +219,7 @@ function render() {
         <aside class="toybox-card">
           <div class="play-section-title">
             <span class="step-bubble">1</span>
-            <div><span class="mini-kicker">THE TOY BOX</span><h2>Pick your tools</h2><p>Drag them into your sandbox — or just tap one.</p></div>
+            <div><span class="bms-eyebrow">THE TOY BOX</span><h2>Pick your tools</h2><p>Drag them into your sandbox — or just tap one.</p></div>
           </div>
           <div class="toybox-search-wrap"><span aria-hidden="true">⌕</span><input id="tool-search" aria-label="Find a tool" placeholder="Find a tool..." autocomplete="off" value="${escapeHtml(searchQuery)}"></div>
           <div class="toybox-categories">
@@ -237,7 +237,7 @@ function render() {
         <section class="sandbox-stage-card">
           <div class="play-section-title">
             <span class="step-bubble coral">2</span>
-            <div><span class="mini-kicker">MY SANDBOX</span><h2>Drop your tools here</h2><p>This is your disposable Windows playground.</p></div>
+            <div><span class="bms-eyebrow">MY SANDBOX</span><h2>Drop your tools here</h2><p>This is your disposable Windows playground.</p></div>
           </div>
 
           <div id="sandbox-dropzone" class="sandbox-dropzone ${profile.apps.length ? 'has-tools' : 'empty'}">
@@ -289,7 +289,7 @@ function render() {
         <aside class="build-card">
           <div class="play-section-title compact-title">
             <span class="step-bubble mint">3</span>
-            <div><span class="mini-kicker">PACK IT UP</span><h2>Ready to play?</h2></div>
+            <div><span class="bms-eyebrow">PACK IT UP</span><h2>Ready to play?</h2></div>
           </div>
           <div class="sandbox-name"><span>Current build</span><strong>${escapeHtml(profile.name)}</strong><p>${escapeHtml(profile.description ?? 'A custom Windows Sandbox playground.')}</p></div>
           <div class="build-stats">
@@ -308,7 +308,7 @@ function render() {
       <section class="review-playground">
         <div class="play-section-title">
           <span class="step-bubble violet">4</span>
-          <div><span class="mini-kicker">PEEK UNDER THE HOOD</span><h2>What’s in your sandbox?</h2><p>Curious builders can inspect everything before launch.</p></div>
+          <div><span class="bms-eyebrow">PEEK UNDER THE HOOD</span><h2>What’s in your sandbox?</h2><p>Curious builders can inspect everything before launch.</p></div>
         </div>
         <div class="tabs playful-tabs">
           <button data-tab="summary" class="${activeTab === 'summary' ? 'active' : ''}">Quick look</button>

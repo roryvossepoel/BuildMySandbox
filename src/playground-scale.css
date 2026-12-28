@@ -3,15 +3,6 @@
 /* Presets are still available through the Sandbox Elite hero shortcut, but the strip is out of the way. */
 .preset-strip { display: none !important; }
 
-.playground-shell {
-  width: min(1760px, calc(100% - 48px));
-}
-
-.hero-playground {
-  min-height: 480px;
-  padding-bottom: 42px;
-}
-
 .builder-playground {
   grid-template-columns: minmax(350px, .9fr) minmax(680px, 1.65fr) minmax(320px, .82fr);
   gap: 24px;
@@ -29,21 +20,10 @@
   margin-bottom: 24px;
 }
 
-.play-section-title h2 {
-  margin-top: 4px;
-  font-size: 27px;
-  line-height: 1.08;
-}
-
 .play-section-title p {
   margin-top: 6px;
   font-size: 13px;
   line-height: 1.55;
-}
-
-.mini-kicker {
-  font-size: 11px;
-  letter-spacing: .16em;
 }
 
 .step-bubble {
@@ -286,9 +266,6 @@
   font-size: 9px;
 }
 
-.build-card {
-  top: 102px;
-}
 
 .compact-title {
   margin-bottom: 18px;
@@ -411,14 +388,6 @@
   font-size: 12px;
 }
 
-.playground-topbar .brand strong {
-  font-size: 16px;
-}
-
-.playground-topbar .brand small {
-  font-size: var(--bms-help-size);
-}
-
 @media (max-width: 1450px) {
   .builder-playground {
     grid-template-columns: 340px minmax(600px, 1fr);
@@ -431,10 +400,6 @@
 }
 
 @media (max-width: 1050px) {
-  .playground-shell {
-    width: min(100% - 30px, 980px);
-  }
-
   .builder-playground {
     grid-template-columns: 1fr;
   }
@@ -449,10 +414,6 @@
 }
 
 @media (max-width: 700px) {
-  .playground-shell {
-    width: min(100% - 20px, 680px);
-  }
-
   .toybox-card,
   .sandbox-stage-card,
   .build-card,

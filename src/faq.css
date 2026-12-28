@@ -9,7 +9,7 @@
 body {
   margin: 0;
   min-width: 320px;
-  background: radial-gradient(circle at 10% 8%, rgba(255, 212, 95, .2), transparent 22rem), radial-gradient(circle at 92% 18%, rgba(94, 168, 255, .16), transparent 26rem), linear-gradient(180deg, #fffdf8, #fffaf2 44%, #f8fbff);
+  background: var(--bms-background);
 }
 
 a {
@@ -17,72 +17,24 @@ a {
   text-decoration: none;
 }
 
-.faq-shell {
-  width: min(1820px, calc(100% - 24px));
-  margin: 0 auto;
-  padding: 28px clamp(8px, 2vw, 26px) 80px;
-  overflow-wrap: anywhere;
-}
-
-.faq-hero {
-  max-width: 780px;
-  margin-bottom: 36px;
-}
-
-.faq-hero > span {
-  color: var(--bms-text-label);
-  font-size: 0.75rem;
-  font-weight: 900;
-  letter-spacing: .17em;
-}
-
-.faq-hero h1 {
-  margin: 10px 0 18px;
-  max-width: 780px;
-  color: #26334b;
-  font-size: clamp(44px, 4.6vw, 64px);
-  line-height: .98;
-  letter-spacing: -.055em;
-}
-
-.faq-hero h1 em {
-  font-style: normal;
-  background: linear-gradient(90deg, #8b7cf6, #5ea8ff 48%, #45cda3);
-  -webkit-background-clip: text;
-  color: transparent;
-}
-
-.faq-hero p {
-  max-width: 70ch;
-  color: var(--bms-text-muted);
-  font-size: 1rem;
-  line-height: 1.6;
-}
+.faq-shell { overflow-wrap: anywhere; }
 
 .faq-section {
-  margin-top: 34px;
-  scroll-margin-top: 6rem;
+  margin-top: var(--bms-section-gap);
+  scroll-margin-top: var(--bms-sticky-top);
 }
 
-.faq-hero + .faq-section { margin-top: 0; }
+.bms-hero + .faq-section { margin-top: 0; }
 
 .faq-section-heading {
   max-width: 980px;
   margin: 0 0 16px;
 }
 
-.faq-section-heading > span {
-  display: block;
-  color: var(--bms-text-label);
-  font-size: 0.75rem;
-  font-weight: 900;
-  letter-spacing: .15em;
-}
-
 .faq-section-heading h2 {
   margin: 7px 0 7px;
   color: #344159;
-  font-size: 24px;
+  font-size: var(--bms-section-title);
   line-height: 1.2;
   letter-spacing: -.025em;
 }
@@ -111,7 +63,7 @@ a {
   border-radius: 24px;
   background: rgba(255, 255, 255, .92);
   box-shadow: 0 14px 30px rgba(70, 56, 34, .055);
-  scroll-margin-top: 6rem;
+  scroll-margin-top: var(--bms-sticky-top);
 }
 
 .faq-card-wide { grid-column: 1 / -1; }
@@ -204,18 +156,10 @@ a {
 
 .faq-docs-heading { max-width: 820px; }
 
-.faq-docs-heading > span {
-  display: block;
-  color: var(--bms-text-label);
-  font-size: 0.75rem;
-  font-weight: 900;
-  letter-spacing: .14em;
-}
-
 .faq-docs-heading h2 {
   margin: 8px 0 10px;
   color: #3f4c65;
-  font-size: 30px;
+  font-size: var(--bms-section-title);
   letter-spacing: -.025em;
 }
 
@@ -334,22 +278,20 @@ a {
   line-height: 1.5;
 }
 
-/* On wide cards use the second column for the answer or the Toolbox preview. */
+.faq-card-wide:not(.faq-toolbox-card) p {
+  max-width: 96ch;
+  text-wrap: pretty;
+}
+
+.faq-card-wide p:last-child { margin-bottom: 0; }
+
+/* Keep each answer below its question. Only the Toolbox image sits alongside. */
 @media (min-width: 1080px) {
-  .faq-card-wide > div {
+  .faq-toolbox-card > div {
     display: grid;
-    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     column-gap: 2rem;
     align-items: start;
-  }
-
-  .faq-card-wide:not(.faq-toolbox-card) > div > :not(h2) {
-    grid-column: 2;
-    justify-self: start;
-  }
-
-  .faq-toolbox-card > div {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     align-content: start;
   }
 
@@ -368,8 +310,6 @@ a {
 }
 
 @media (max-width: 820px) {
-  .faq-shell { padding-top: 38px; }
-
   .faq-section { margin-top: 28px; }
 }
 
@@ -387,15 +327,9 @@ a {
     border-radius: 12px;
   }
 
-  .faq-docs-heading h2 {
-    font-size: 1.5rem;
-  }
-
   .faq-docs { padding: 18px; }
 
   .faq-docs-grid { grid-template-columns: minmax(0, 1fr); }
-
-  .faq-section-heading h2 { font-size: 21px; }
 
   .faq-toolbox-features { gap: 6px; }
 }

@@ -211,17 +211,6 @@ button[data-card-export] .wsb-config-action-icon::before {
   text-underline-offset: 3px;
 }
 
-/* Header now contains only product help and GitHub. */
-.wsb-product-nav {
-  padding: 4px;
-}
-
-.wsb-product-nav button,
-.wsb-product-nav a {
-  min-height: 38px;
-  padding-inline: 14px;
-}
-
 @media (max-width: 520px) {
   .wsb-config-actions-buttons {
     grid-template-columns: 1fr;
