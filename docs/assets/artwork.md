@@ -1,17 +1,21 @@
 # Project artwork
 
-The GitHub artwork follows the Build My Sandbox website. The logo is copied from [`public/favicon.svg`](../../public/favicon.svg), while the illustration style follows [`public/hero-sandbox.webp`](../../public/hero-sandbox.webp). The wordmark, typography and gradients are typeset in the SVG compositions.
+The README banner and social card use the same sandbox illustration, product name and short description. The social card includes the website's [original logo](../../public/favicon.svg). Both SVGs embed the illustration so they work as standalone images.
 
 | Asset | Purpose |
 | --- | --- |
-| `build-my-sandbox-header.svg` | Compact 1280 × 320 README header |
-| `build-my-sandbox-social.jpg` | Upload-ready 1280 × 640 GitHub social preview, below 1 MB |
-| `build-my-sandbox-social.svg` | Editable social-preview composition |
-| `sandbox-illustration.png` | Transparent illustration embedded in both SVGs |
+| [README header](build-my-sandbox-header.svg) | 1280 × 320 banner |
+| [Builder screenshot](builder.png) | The three-tool setup in the [quick start](../../README.md#quick-start) |
+| [Toolbox preview](../../public/toolbox-preview.svg) | The same in-Sandbox example shown in the FAQ |
+| [Social preview](build-my-sandbox-social.jpg) | Upload-ready 1280 × 640 JPEG under 1 MB |
+| [Social card source](build-my-sandbox-social.svg) | Editable text and gradients |
+| [Sandbox illustration](sandbox-illustration.png) | Transparent artwork embedded in both SVGs |
 
-The identical social JPEG is published at [`public/build-my-sandbox-social.jpg`](../../public/build-my-sandbox-social.jpg) for the website's Open Graph and Twitter metadata. Keep that copy in sync when replacing the social preview.
+## Refresh the previews
 
-Brand colours: cream `#fffaf2`, navy `#26334b`, purple `#8b7cf6`, blue `#5ea8ff`, mint `#45cda3` and golden sand `#ffd45f`.
+For the Builder screenshot, run `npm run build` and `npm run preview`. Open the local site in Chromium at 1536 × 841 pixels with 100% zoom. Add CMTrace Open, PowerShell 7 and 7-Zip in that order. Scroll to the three builder columns and check that the summary shows three tools and one dependency. Capture the viewport without the browser controls.
+
+Render the social SVG at 1280 × 640 and export a JPEG at 94% quality. Keep the [website copy](../../public/build-my-sandbox-social.jpg) identical for Open Graph and Twitter cards. GitHub stores its own preview separately under **Settings → General → Social preview**.
 
 ## Toolbox icon
 

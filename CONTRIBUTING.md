@@ -1,42 +1,48 @@
-# Contributing
+# Contributing to Build My Sandbox
 
-Thanks for helping improve Windows Sandbox Builder.
+[Request a tool](https://github.com/roryvossepoel/BuildMySandbox/issues/new?template=tool-request.yml) · [Report a bug](https://github.com/roryvossepoel/BuildMySandbox/issues/new?template=bug-report.yml) · [Report a vulnerability](SECURITY.md)
 
-The project is intentionally designed so that many contributions can be made without changing the generator itself.
+Contributions can improve the tool catalog, Sandbox profiles, builder, generated scripts,
+documentation or tests. Start with the [getting started guide](docs/getting-started.md)
+to see how a tool moves from the Toy Box to the Toolbox.
 
-## Good first contributions
+## Add a tool or profile
 
-- Add a new application manifest under `apps/`.
-- Add or improve a profile under `profiles/`.
-- Improve documentation or FAQ entries.
-- Add validation tests for `.wsb`, manifests or generated PowerShell.
-- Improve architecture detection or dependency handling.
+1. Use [CMTrace Open](apps/cmtrace-open.json) as a manifest example. Put the new file in
+   `apps/<id>.json` and check it against the [app schema](schemas/app.schema.json).
+2. Link to the official publisher or release. Prefer a stable evergreen URL when available.
+   For a pinned release, include its version and channel. Record the package architecture
+   separately from the supported host architectures.
+3. Describe the install method, silent arguments where applicable, a reliable detection
+   check and any required dependencies. Include at least one launch or folder action
+   for selectable tools. Mark a runtime that only other tools need with `ui.dependencyOnly`.
+4. For a reusable setup, add a focused [profile](profiles/) under `profiles/<id>.json`.
+   Follow the [profile schema](schemas/profile.schema.json) and use existing app IDs.
 
-## Application manifests
+Keep third-party downloads at their source. Only redistribute binaries with explicit permission.
+Never commit credentials, secrets, tokens or private download URLs.
 
-Application definitions belong in `apps/<id>.json` and must validate against `schemas/app.schema.json`.
+## Test a change
 
-Please prefer:
+Use Node.js 22.12 or newer and npm. From the repository root, run `npm ci` and
+`npm run dev` to open a local builder. Vite prints its address in the terminal.
 
-- official vendor download locations;
-- evergreen URLs where the publisher provides them;
-- explicit architecture support;
-- silent installation options;
-- deterministic executable/detection paths;
-- declared dependencies rather than hidden install logic.
+```bash
+npm run check
+npm test
+npm run build
+python3 scripts/check_internal_links.py
+python3 scripts/validate_catalog.py
+```
 
-Avoid repackaging or mirroring third-party binaries in this repository unless redistribution is explicitly allowed.
+For browser changes, install Chromium once with `npx playwright install chromium` and run
+`npm run test:browser`. For provisioning changes, use `npm run test:generate` and the
+[manual test guide](docs/branch-testing.md). Review generated PowerShell and host sharing
+before opening a configuration. Scripts can run elevated inside the Sandbox.
 
-## Profiles
+## Submit a pull request
 
-Profiles belong in `profiles/<id>.json` and must validate against `schemas/profile.schema.json`.
-
-Profiles should describe a clear use case rather than simply selecting every available option.
-
-## Pull requests
-
-Keep changes focused. Explain what the change adds, how it was tested in Windows Sandbox and any architecture or dependency limitations.
-
-## Security
-
-Do not commit credentials, secrets, tokens or private download URLs. Treat all generated Sandbox configurations as code that may run elevated inside the Sandbox.
+Keep each change focused. Explain what changed, how to reproduce it and which checks passed.
+For a tool or installer, include the Windows build, host architecture and actual launch result
+where tested. Mention any untested architectures, dependencies or known limitations.
+Remove sensitive information from logs and screenshots before sharing them.

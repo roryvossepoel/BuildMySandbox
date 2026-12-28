@@ -1,47 +1,43 @@
-# Getting started
+# Getting started with Build My Sandbox
 
-Build My Sandbox treats Windows Sandbox as a small, disposable environment defined by code.
+[Open the builder](https://buildmysandbox.com/) · [FAQ and requirements](https://buildmysandbox.com/faq.html) · [Security guide](security.md)
 
-## Requirements
+Build My Sandbox generates a Windows Sandbox configuration and PowerShell script locally
+in your browser. To run the configuration, enable Windows Sandbox on the host. The guest
+needs internet access to download the selected tools.
 
-Windows Sandbox must be available and enabled on the Windows host. Generated configurations use the `.wsb` file format supported by Windows Sandbox.
+## Build a first Sandbox
 
-For installation guidance and supported configuration options, use the Microsoft Learn links collected in the website FAQ.
+1. In the **Toy Box**, select **CMTrace Open**. The builder adds **Microsoft Edge WebView2 Runtime**
+   automatically. Use the information button next to a tool to check its source, version and package architecture.
+2. Add **PowerShell 7** and **7-Zip**. Choose the memory size. For the first run, leave
+   clipboard sharing, mapped folders and optional fixes off.
+3. Under **Peek under the hood**, review both the **WSB** and **PowerShell** previews.
+4. Select **Build my .WSB** and open the downloaded file on the Windows host.
+5. The **Build My Sandbox Toolbox** opens in the guest. Follow each tool from **Pending** to
+   **Working** and **Ready**. Select **Start** beside CMTrace Open. WebView2 is a runtime
+   dependency and shows only its status.
 
-## Core concepts
+If a tool shows **Failed**, check its error and the guest log at
+`C:\SandboxToolbox\Logs\BuildMySandbox.log`. Correct the cause and choose **Retry** once
+the previous attempt has stopped. Reopen the Toolbox from the desktop or Start menu.
 
-### Profiles
+## Save or share a setup
 
-A profile describes the desired Sandbox: memory, host-integration settings, selected applications and optional features. Profiles are stored under `profiles/`.
+**Export** saves your choices as JSON. Use **Import** to load that file in the builder.
+A new visit starts empty. If browser storage is available, **Restore last setup** restores
+the previous choices, including host sharing and optional fixes. Review those settings
+before opening a new Sandbox.
 
-### Application manifests
+**Take the whole bundle** downloads a ZIP containing four files.
 
-Each selectable tool is described by a manifest under `apps/`. The generator uses these manifests to build installation instructions, resolve dependencies and expose launch actions.
+| File | Purpose |
+| --- | --- |
+| `My-Sandbox.wsb` | Starts Windows Sandbox with the embedded provisioning script. The filename follows the profile name. |
+| `runner.ps1` | A readable copy of the script. Editing this copy leaves the embedded version unchanged. |
+| `configuration.json` | The same settings as **Export**. Extract this file to import the setup later. |
+| `README.txt` | A short summary of the generated bundle. |
 
-### Generated output
-
-Build My Sandbox can generate:
-
-```text
-My-Sandbox.wsb
-```
-
-or a complete bundle containing:
-
-```text
-My-Sandbox/
-├── My-Sandbox.wsb
-├── runner.ps1
-├── configuration.json
-└── README.txt
-```
-
-The generated `.wsb` contains the bootstrap required to start provisioning inside Windows Sandbox. `runner.ps1` is included separately in the bundle so it can be reviewed or customized.
-
-## Provisioning experience
-
-When a generated Sandbox starts, the Build My Sandbox Toolbox shows per-step states such as Pending, Installing, Ready and Failed. Supported tools expose launch buttons in the Toolbox, and failed app installations can be retried there. A single Toolbox shortcut on the desktop and in the Start menu lets you reopen it after provisioning.
-
-## Development status
-
-Build My Sandbox is actively developed. The website, generator, app catalog, provisioning UI and GitHub Pages deployment are all part of the repository.
+To use a newer generator or app catalog, import the saved JSON and build a fresh `.wsb`.
+For details on [profiles](../profiles/) and [application manifests](../apps/), see the
+[contribution guide](../CONTRIBUTING.md).
