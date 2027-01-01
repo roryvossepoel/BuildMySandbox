@@ -23,6 +23,14 @@ test('GitHub links keep their destinations after a build changes and on supporti
   await expect(license).toHaveAttribute('href', licenseUrl);
 });
 
+test('copyright uses the current year on every page with a footer', async ({ page }) => {
+  for (const path of ['/', '/faq.html', '/changelog.html']) {
+    await page.goto(path);
+    const year = await page.evaluate(() => new Date().getFullYear());
+    await expect(page.locator('[data-copyright]')).toHaveText(`© ${year} Build My Sandbox`);
+  }
+});
+
 for (const width of [360, 390]) {
   test(`long Toy Box names clear both controls at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
