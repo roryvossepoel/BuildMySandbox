@@ -46,11 +46,6 @@ function applyBrand() {
   const footerTitle = document.querySelector<HTMLElement>('.wsb-footer-brand strong');
   if (footerTitle && footerTitle.textContent !== 'Build My Sandbox') footerTitle.textContent = 'Build My Sandbox';
 
-  const footerCopyright = [...document.querySelectorAll<HTMLElement>('.wsb-footer-bottom span')]
-    .find((item) => item.textContent?.includes('© 2026'));
-  if (footerCopyright && footerCopyright.textContent !== '© 2026 Build My Sandbox') {
-    footerCopyright.textContent = '© 2026 Build My Sandbox';
-  }
 }
 
 applyBrand();
